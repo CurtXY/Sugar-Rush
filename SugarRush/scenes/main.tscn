@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3 uid="uid://chjmv47ie2f2j"]
+
+[ext_resource type="Script" path="res://scripts/Multiplayer.gd" id="1_k7myx"]
+[ext_resource type="PackedScene" uid="uid://dcjo175d7i4cg" path="res://scenes/PlayerScene.tscn" id="2_d24xa"]
+[ext_resource type="PackedScene" uid="uid://bqkparuttct4p" path="res://scenes/OpponentScene.tscn" id="3_1dxdy"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_k7myx")
+player_scene = ExtResource("2_d24xa")
+opponent_scene = ExtResource("3_1dxdy")
+
+[node name="HostButton" type="Button" parent="."]
+offset_left = 350.0
+offset_top = 231.0
+offset_right = 358.0
+offset_bottom = 239.0
+text = "Host"
+
+[node name="JoinButton" type="Button" parent="."]
+offset_left = 530.0
+offset_top = 232.0
+offset_right = 538.0
+offset_bottom = 240.0
+text = "Join"
+
+[node name="TextEdit" type="TextEdit" parent="."]
+offset_left = 458.0
+offset_top = 319.0
+offset_right = 651.0
+offset_bottom = 345.0
+
+[connection signal="pressed" from="HostButton" to="." method="_on_host_button_pressed"]
+[connection signal="pressed" from="JoinButton" to="." method="_on_join_button_pressed"]

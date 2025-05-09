@@ -1,0 +1,46 @@
+extends Node2D
+
+signal host_drew
+signal client_drew
+
+const STARTING_SUGAR = 1
+
+func host_set_up():
+	
+	$CanvasLayer/MyLabel.text = Autoload.host_name
+	$CanvasLayer/OppLabel.text = Autoload.client_name
+	
+	$SugarCount.text = str(STARTING_SUGAR)
+	$BattleManager.current_sugar = STARTING_SUGAR
+	$BattleManager.opponent_sugar = STARTING_SUGAR
+	
+	get_parent().get_node("OpponentScene/OpponentDeck").deck_size = 7
+	get_parent().get_node("OpponentScene/OpponentDeck/DeckCount").text = str(7)
+	
+	await $Deck.draw_initial_hand()
+	
+	$EndTurnButton.visible = true
+	$EndTurnButton.disabled = false
+	
+	$InputManager.inputs_disabled = false
+	
+	emit_signal("host_drew")
+
+func client_set_up():
+	
+	$CanvasLayer/MyLabel.text = Autoload.client_name
+	$CanvasLayer/OppLabel.text = Autoload.host_name
+	
+	$SugarCount.text = str(STARTING_SUGAR)
+	$BattleManager.current_sugar = STARTING_SUGAR
+	$BattleManager.opponent_sugar = STARTING_SUGAR
+	
+	get_parent().get_node("OpponentScene/OpponentDeck").deck_size = 7
+	get_parent().get_node("OpponentScene/OpponentDeck/DeckCount").text = str(7)
+	
+	$Deck.draw_initial_hand()
+	
+	$InputManager.inputs_disabled = true
+	
+	emit_signal("client_drew")
+	

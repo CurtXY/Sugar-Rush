@@ -1,0 +1,187 @@
+[gd_scene load_steps=13 format=3 uid="uid://dcjo175d7i4cg"]
+
+[ext_resource type="Script" path="res://scripts/card_manager.gd" id="1_0y3ck"]
+[ext_resource type="Script" path="res://scenes/GameSetUp.gd" id="1_fmgx5"]
+[ext_resource type="Script" path="res://scripts/player_hand.gd" id="2_hlmaq"]
+[ext_resource type="Script" path="res://scripts/input_manager.gd" id="3_smucc"]
+[ext_resource type="Script" path="res://scripts/deck.gd" id="4_jsds1"]
+[ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="5_86uww"]
+[ext_resource type="PackedScene" uid="uid://08kklsk7dac6" path="res://scenes/card_slot.tscn" id="6_1l63g"]
+[ext_resource type="Script" path="res://scripts/battle_manager.gd" id="7_tngrj"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5pwst"]
+size = Vector2(64, 96)
+
+[sub_resource type="LabelSettings" id="LabelSettings_i25g8"]
+font_size = 24
+font_color = Color(0.0214346, 0.0214346, 0.0214346, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_2x0j5"]
+font_size = 32
+outline_size = 10
+outline_color = Color(0.592157, 0.133333, 0.133333, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_pgci1"]
+font_size = 32
+
+[node name="PlayerScene" type="Node2D"]
+script = ExtResource("1_fmgx5")
+
+[node name="CardManager" type="Node2D" parent="."]
+script = ExtResource("1_0y3ck")
+
+[node name="PlayerHand" type="Node2D" parent="."]
+script = ExtResource("2_hlmaq")
+
+[node name="InputManager" type="Node2D" parent="."]
+script = ExtResource("3_smucc")
+
+[node name="Deck" type="Node2D" parent="."]
+z_index = -2
+position = Vector2(88, 830)
+script = ExtResource("4_jsds1")
+
+[node name="Sprite2D" type="Sprite2D" parent="Deck"]
+texture = ExtResource("5_86uww")
+
+[node name="Area2D" type="Area2D" parent="Deck"]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Deck/Area2D"]
+shape = SubResource("RectangleShape2D_5pwst")
+
+[node name="DeckCount" type="Label" parent="Deck"]
+offset_left = -11.0
+offset_top = -17.0
+offset_right = 12.0
+offset_bottom = 17.0
+text = "0"
+label_settings = SubResource("LabelSettings_i25g8")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DeckTimer" type="Timer" parent="Deck"]
+one_shot = true
+
+[node name="Field" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Field"]
+
+[node name="CardSlots" type="Node" parent="Field"]
+
+[node name="CardSlot" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(650, 600)
+
+[node name="CardSlot2" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(750, 600)
+
+[node name="CardSlot3" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(850, 600)
+
+[node name="CardSlot4" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(950, 600)
+
+[node name="CardSlot5" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(650, 485)
+
+[node name="CardSlot6" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(750, 485)
+
+[node name="CardSlot7" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(850, 485)
+
+[node name="CardSlot8" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(950, 485)
+
+[node name="CardSlot9" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(650, 370)
+
+[node name="CardSlot10" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(750, 370)
+
+[node name="CardSlot11" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(850, 370)
+
+[node name="CardSlot12" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(950, 370)
+
+[node name="CardSlot13" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(650, 255)
+
+[node name="CardSlot14" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(750, 255)
+
+[node name="CardSlot15" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(850, 255)
+
+[node name="CardSlot16" parent="Field/CardSlots" instance=ExtResource("6_1l63g")]
+z_index = -5
+position = Vector2(950, 255)
+
+[node name="EndTurnButton" type="Button" parent="."]
+visible = false
+offset_left = 391.0
+offset_top = 420.0
+offset_right = 469.0
+offset_bottom = 451.0
+disabled = true
+text = "End Turn"
+
+[node name="BattleManager" type="Node" parent="."]
+script = ExtResource("7_tngrj")
+
+[node name="BattleTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="SugarCount" type="Label" parent="."]
+offset_left = 402.0
+offset_top = 455.0
+offset_right = 462.0
+offset_bottom = 517.0
+text = "0"
+label_settings = SubResource("LabelSettings_2x0j5")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Draw" type="Label" parent="CanvasLayer"]
+offset_left = 22.0
+offset_top = 725.0
+offset_right = 167.0
+offset_bottom = 770.0
+text = "2 to draw"
+label_settings = SubResource("LabelSettings_pgci1")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MyLabel" type="Label" parent="CanvasLayer"]
+offset_left = 51.0
+offset_top = 644.0
+offset_right = 91.0
+offset_bottom = 667.0
+
+[node name="OppLabel" type="Label" parent="CanvasLayer"]
+offset_left = 78.0
+offset_top = 59.0
+offset_right = 118.0
+offset_bottom = 82.0
+
+[connection signal="host_drew" from="." to="BattleManager" method="_on_player_scene_host_drew"]
+[connection signal="pressed" from="EndTurnButton" to="BattleManager" method="_on_end_turn_button_pressed"]

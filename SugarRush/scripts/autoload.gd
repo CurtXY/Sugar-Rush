@@ -1,0 +1,8 @@
+extends Node
+
+var game_state = GamePhase.FIRST_PLAYER
+
+enum GamePhase {FIRST_PLAYER, LEADER_PLACEMENT_1, LEADER_PLACEMENT_2, GAME}
+
+var host_name : String = "Host"
+var client_name : String = "Client"

@@ -1,0 +1,275 @@
+extends Node2D
+
+const COLLISION_MASK_CARD = 1
+const COLLISION_MASK_CARD_SLOT = 2
+const DEFAULT_CARD_MOVE_SPEED = 0.2
+
+var is_hovering_on_card : bool
+var card_being_dragged 
+var screen_size
+
+var cards_on_field = []
+
+@onready var player_hand_reference = $"../PlayerHand"
+
+# Called when the node enters the scene tree for the first time.
+func _ready():
+	screen_size = get_viewport_rect().size
+	$"../InputManager".connect("left_mouse_button_released", on_left_mouse_button_released)
+	$"../InputManager".connect("left_mouse_button_clicked", on_left_mouse_button_clicked)
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	if card_being_dragged:
+		var mouse_pos = get_global_mouse_position()
+		card_being_dragged.position = Vector2(clamp(mouse_pos.x, 0, screen_size.x), clamp(mouse_pos.y, 0, screen_size.y))
+
+func on_left_mouse_button_clicked():
+	pass
+
+func on_left_mouse_button_released():
+	if card_being_dragged:
+		finish_drag()
+
+func start_drag(card):
+	if card in cards_on_field:
+		return
+	if $"../InputManager".card_selected:
+		return
+	card.get_node("Ability").visible = false
+	card_being_dragged = card
+	card.scale = Vector2(1, 1)
+
+func finish_drag():
+	card_being_dragged.scale = Vector2(1.05, 1.05)
+	var player_id = multiplayer.get_unique_id()
+	var card_slot_found = raycast_check_for_card_slot()
+	if card_slot_found and not card_slot_found.card_in_slot:
+		if card_being_dragged.card_type == "Unit":
+			if card_being_dragged.get_node("Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
+				
+				play_card_here_and_clients_opponent(player_id, str(card_being_dragged.name), str(card_slot_found.name))
+				rpc("play_card_here_and_clients_opponent", player_id, str(card_being_dragged.name), str(card_slot_found.name))
+				
+				#$"../SugarCount".text = str($"../SugarCount".text.to_int() - card_being_dragged.get_node("Sugar/Label").text.to_int())
+				#card_being_dragged.card_is_in_slot = card_slot_found
+				#card_being_dragged.z_index = -1
+				#is_hovering_on_card = false
+				#player_hand_reference.remove_card_from_hand(card_being_dragged)
+				#card_being_dragged.position = card_slot_found.position
+				#cards_on_field.append(card_being_dragged)
+				#card_being_dragged.get_node("Area2D/CollisionShape2D").disabled = true
+				#card_slot_found.card_in_slot = true
+				#card_slot_found.card_in_the_slot = card_being_dragged
+				#enable_slot_detector(card_being_dragged)
+			
+			else:
+				player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
+		if card_being_dragged.card_type == "Spell":
+			if card_being_dragged.get_node("Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
+				
+				play_spell_here_and_client_opponent(player_id, str(card_being_dragged.name))
+				rpc("play_spell_here_and_client_opponent", player_id, str(card_being_dragged.name))
+			
+				#$"../SugarCount".text = str($"../SugarCount".text.to_int() - card_being_dragged.get_node("Sugar/Label").text.to_int())
+				#card_being_dragged.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+				#card_being_dragged.card_ability_script.trigger_ability.rpc(player_id, $"../BattleManager")
+				#player_hand_reference.remove_card_from_hand(card_being_dragged)
+				#$"../BattleManager".battle_timer.start()
+				#await $"../BattleManager".battle_timer.timeout
+				#card_being_dragged.queue_free()
+	else:
+		player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
+	card_being_dragged = null
+
+@rpc("any_peer")
+func play_card_here_and_clients_opponent(player_id, card_name, card_slot_name):
+	var card
+	var card_slot
+	
+	if multiplayer.get_unique_id() == player_id:
+		card = get_node(card_name)
+		card_slot = $"../Field/CardSlots".get_node(card_slot_name)
+		if card.card_type != "Leader":
+			$"../SugarCount".text = str($"../SugarCount".text.to_int() - card.get_node("Sugar/Label").text.to_int())
+		player_hand_reference.remove_card_from_hand(card)
+		card.position = card_slot.position
+		is_hovering_on_card = false
+		$"../BattleManager".ally_cards_on_field.append(card)
+		enable_slot_detector(card)
+		
+	else:
+		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
+		card = opponent_scene_ref.get_node("CardManager/"+ card_name)
+		card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
+		opponent_scene_ref.get_node("OpponentHand").remove_card_from_hand(card)
+		var tween = get_tree().create_tween()
+		tween.tween_property(card, "position", card_slot.position, DEFAULT_CARD_MOVE_SPEED)
+		card.get_node("AnimationPlayer").play("card_flip")
+		$"../BattleManager".opponent_cards_on_field.append(card)
+	
+	card.card_is_in_slot = card_slot
+	card.z_index = -1
+	card_slot.card_in_slot = true
+	card_slot.card_in_the_slot = card
+	cards_on_field.append(card)
+
+@rpc("any_peer")
+func play_spell_here_and_client_opponent(player_id, card_name):
+	var card
+	if player_id == multiplayer.get_unique_id():
+		card = get_node(card_name)
+		
+		$"../SugarCount".text = str($"../SugarCount".text.to_int() - card.get_node("Sugar/Label").text.to_int())
+		card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+		player_hand_reference.remove_card_from_hand(card_being_dragged)
+		card.queue_free()
+	else:
+		var opponent = get_parent().get_parent().get_node("OpponentScene")
+		card = opponent.get_node("CardManager/"+card_name)
+		card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+		opponent.get_node("OpponentHand").remove_card_from_hand(card)
+		
+		var tween = get_tree().create_tween()
+		tween.tween_property(card, "position", screen_size/2, 0.5)
+		card.get_node("AnimationPlayer").play("card_flip")
+		await tween.finished
+		
+		var tween2 = get_tree().create_tween()
+		tween2.tween_property(card, "scale", Vector2(1.5, 1.5), 0.3)
+		await tween2.finished
+		
+		card.queue_free()
+
+func raycast_check_for_cards():
+	var space_state = get_world_2d().direct_space_state
+	var parameters = PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	parameters.collision_mask = COLLISION_MASK_CARD
+	var result = space_state.intersect_point(parameters)
+	if result.size() > 0:
+		return get_card_with_highest_z_index(result)
+	return null
+
+func raycast_check_for_card_slot():
+	var space_state = get_world_2d().direct_space_state
+	var parameters = PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	parameters.collision_mask = COLLISION_MASK_CARD_SLOT
+	var result = space_state.intersect_point(parameters)
+	if result.size() > 0:
+		return result[0].collider.get_parent()
+	return null
+
+func get_card_with_highest_z_index(cards):
+	var highest_z_card = cards[0].collider.get_parent()
+	var highest_z_index = highest_z_card.z_index
+	
+	for i in range(1, cards.size()):
+		var current_card = cards[i].collider.get_parent()
+		if current_card.z_index > highest_z_index:
+			highest_z_card = current_card
+			highest_z_index = current_card.z_index
+	return highest_z_card
+
+func connect_card_signals(card):
+	card.connect("hovered", on_hovered_over_card)
+	card.connect("hovered_off", on_hovered_off_card)
+
+func on_hovered_over_card(card):
+	if !is_hovering_on_card and card not in cards_on_field:
+		is_hovering_on_card = true
+		highlight_card(card, true)
+
+func on_hovered_off_card(card):
+	if !card.card_is_in_slot:
+		if !card_being_dragged:
+			highlight_card(card, false)
+			var new_card = raycast_check_for_cards()
+			if new_card:
+				highlight_card(new_card, true)
+			else:
+				is_hovering_on_card = false
+
+func highlight_card(card, hovered):
+	if hovered:
+		card.scale = Vector2(1.2, 1.2)
+		card.z_index = 2
+	else:
+		card.scale = Vector2(1, 1)
+		card.z_index = 1
+
+func select_card(card):
+	if !card.is_selected:
+		card.is_selected = true
+		$"../InputManager".card_selected = card
+		card.modulate = Color.CRIMSON
+		card.scale = Vector2(1.2, 1.2)
+
+		#Highlights adjacents card slots ; card slots available for movement
+		
+		if card.move_lefts != 0:
+			for slot in card.adjacent_card_slots:
+				slot.modulate = Color.ROYAL_BLUE
+
+	else :
+		card.is_selected = false
+		$"../InputManager".card_selected = null
+		card.modulate = Color.WHITE
+		card.scale = Vector2(1, 1)
+		
+		for i in card.adjacent_card_slots:
+			i.modulate = Color.WHITE
+
+func enable_slot_detector(card):
+	var card_detector = card.get_node("SlotDetector").get_children()
+	for i in card_detector:
+		if i.disabled:
+			i.disabled = false
+		else:
+			i.disabled = true
+
+@rpc("any_peer")
+func card_move(player_id, card_slot_name, card_name):
+	var card
+	var card_slot
+	
+	if multiplayer.get_unique_id() == player_id:
+		card = get_node(card_name)
+		card_slot = $"../Field/CardSlots".get_node(card_slot_name)
+		card.card_is_in_slot.card_in_slot = false
+		card.card_is_in_slot.card_in_the_slot = null
+		card.move_lefts -= 1
+		var tween = get_tree().create_tween()
+		tween.tween_property(card, "position", card_slot.position, 0.1)
+		card_slot.card_in_slot = true
+		card_slot.card_in_the_slot = card
+		card.card_is_in_slot = card_slot
+		for i in card.adjacent_card_slots:
+			i.modulate = Color.WHITE
+		card.adjacent_card_slots.clear()
+		enable_slot_detector(card)
+		enable_slot_detector(card)
+		
+	else:
+		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
+		card = opponent_scene_ref.get_node("CardManager/"+card_name)
+		card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
+		card.card_is_in_slot.card_in_slot = false
+		card.card_is_in_slot.card_in_the_slot = null
+		var tween = get_tree().create_tween()
+		tween.tween_property(card, "position", card_slot.position, 0.1)
+		card_slot.card_in_slot = true
+		card_slot.card_in_the_slot = card
+		card.card_is_in_slot = card_slot
+
+
+func reverse_card_slot(card_slot):
+	var card_slots = $"../Field/CardSlots".get_children()
+	var card_slot_id = card_slots.find(card_slot)
+	for i in range(card_slots.size()):
+		if card_slot_id == i:
+			return card_slots[15-i]

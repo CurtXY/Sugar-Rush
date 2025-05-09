@@ -1,0 +1,91 @@
+extends Node2D
+
+signal left_mouse_button_clicked
+signal left_mouse_button_released
+
+const COLLISION_MASK_CARD = 1
+const COLLISION_MASK_CARD_SLOT = 2
+const COLLISION_MASK_DECK = 4
+const COLLISION_MASK_OPPONENT_CARD = 8
+
+@onready var card_manager_reference = $"../CardManager"
+@onready var deck_reference = $"../Deck"
+@onready var battle_manager = $"../BattleManager"
+
+var card_selected 
+var inputs_disabled = true
+
+func _input(event):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and battle_manager.game_start:
+			var slot = raycast_at_cursor()
+			if slot:
+				battle_manager.leader_placement(slot, deck_reference.player_leader)
+		elif event.pressed and !card_selected:
+			raycast_at_cursor()
+			emit_signal("left_mouse_button_clicked")
+		elif card_selected and event.pressed:
+			raycast_move_or_attack()
+			#card_manager_reference.select_card(card_selected)
+		else:
+			emit_signal("left_mouse_button_released")
+
+func raycast_at_cursor():
+	if inputs_disabled:
+		return
+	var space_state = get_world_2d().direct_space_state
+	var parameters = PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	var result = space_state.intersect_point(parameters)
+	if result.size() > 0:
+			for i in range(result.size()):
+					var result_collision_mask = result[i].collider.collision_mask
+					if result_collision_mask == COLLISION_MASK_CARD:
+						var card_found = result[i].collider.get_parent()
+						#print(card_found)
+						if card_found and card_found in $"../PlayerHand".player_hand:
+							card_manager_reference.start_drag(card_found)
+						if card_found and card_found in card_manager_reference.cards_on_field:
+							card_manager_reference.select_card(card_found)
+					if result_collision_mask == COLLISION_MASK_DECK:
+						if battle_manager.current_sugar >= 2:
+							battle_manager.current_sugar -= 2
+							$"../SugarCount".text = str(battle_manager.current_sugar)
+							deck_reference.deck_clicked()
+					if result_collision_mask == COLLISION_MASK_CARD_SLOT and battle_manager.game_start:
+						return result[i].collider.get_parent()
+
+func raycast_move_or_attack():
+	if inputs_disabled:
+		return
+	var space_state = get_world_2d().direct_space_state
+	var parameters = PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	var result = space_state.intersect_point(parameters)
+	
+	var player_id = multiplayer.get_unique_id()
+	
+	#print(result)
+	if result.size() > 0:
+		# faut que je check si la souris est au même endroit qu'un slot dans la liste de la card_selected
+		for i in range(result.size()):
+			var result_collision_mask = result[i].collider.collision_mask
+			if result_collision_mask == COLLISION_MASK_CARD_SLOT:
+				var result_item = result[i].collider.get_parent()
+				if result_item == card_selected or result_item == card_selected.card_is_in_slot:
+					card_manager_reference.select_card(card_selected)
+					return
+				elif result_item in card_selected.adjacent_card_slots:
+					if card_selected.move_lefts != 0:
+						card_manager_reference.card_move(player_id, str(result_item.name), str(card_selected.name))
+						card_manager_reference.rpc("card_move", player_id, str(result_item.name), str(card_selected.name))
+						card_manager_reference.select_card(card_selected)
+			if result_collision_mask == COLLISION_MASK_OPPONENT_CARD:
+				if card_selected.attack_lefts != 0:
+					battle_manager.card_attack(player_id, str(card_selected.name), str(result[i].collider.get_parent().name))
+					battle_manager.rpc("card_attack", player_id, str(card_selected.name), str(result[i].collider.get_parent().name))
+					card_manager_reference.select_card(card_selected)
+	else:
+		card_manager_reference.select_card(card_selected)
