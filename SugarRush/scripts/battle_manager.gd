@@ -152,12 +152,16 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 			attacked_card.card_is_in_slot.card_in_slot = false
 			card_manager.cards_on_field.erase(attacked_card)
 			opponent_cards_on_field.erase(attacked_card)
+			if attacked_card.card_type == "Leader":
+				check_win_or_lose(attacked_card)
 			attacked_card.queue_free()
 		if attacking_card.health <= 0:
 			attacking_card.card_is_in_slot.card_in_the_slot = null
 			attacking_card.card_is_in_slot.card_in_slot = false
 			card_manager.cards_on_field.erase(attacking_card)
 			ally_cards_on_field.erase(attacking_card)
+			if attacking_card.card_type == "Leader":
+				check_win_or_lose(attacking_card)
 			attacking_card.queue_free()
 	
 	else:
@@ -185,14 +189,19 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 			attacked_card.card_is_in_slot.card_in_slot = false
 			card_manager.cards_on_field.erase(attacked_card)
 			ally_cards_on_field.erase(attacked_card)
+			if attacked_card.card_type == "Leader":
+				check_win_or_lose(attacked_card)
 			attacked_card.queue_free()
 		if attacking_card.health <= 0:
 			attacking_card.card_is_in_slot.card_in_the_slot = null
 			attacking_card.card_is_in_slot.card_in_slot = false
 			card_manager.cards_on_field.erase(attacking_card)
 			opponent_cards_on_field.erase(attacking_card)
+			if attacking_card.card_type == "Leader":
+				check_win_or_lose(attacking_card)
 			attacking_card.queue_free()
-	
+
+# mettre cette fonction dans la fonction d'attaque
 func destroy_card(card):
 	if card.health <= 0:
 		card.card_is_in_slot.card_in_the_slot = null
@@ -202,14 +211,50 @@ func destroy_card(card):
 			ally_cards_on_field.erase(card)
 		if card in opponent_cards_on_field:
 			opponent_cards_on_field.erase(card)
+		if card.card_type == "Leader":
+			check_win_or_lose(card)
 		card.queue_free()
+
+func check_win_or_lose(card):
+	if card.name == "Leader" and card is Card:
+		print("chèvre")
+		get_tree().paused = true
+	if card.name == "Leader" and card is OpponentCard:
+		$"../CanvasLayer/Win".visible = true
+		get_tree().paused = true
+	
+
+@rpc("any_peer")
+func leader_placement(player_id, slot_name, leader_name):
+	var slot 
+	var leader
+	var leader_path
+	
+	if player_id == multiplayer.get_unique_id():
+		leader_path = preload("res://scenes/card.tscn")
+		leader = leader_path.instantiate()
+		leader.name = "Leader"
+		card_manager.enable_slot_detector(leader)
+		card_manager.add_child(leader)
+		slot = $"../Field/CardSlots".get_node(slot_name)
+		ally_cards_on_field.append(leader)
 		
-func leader_placement(slot, leader_name):
-	
-	var player_id = multiplayer.get_unique_id()
-	
-	var leader_path = preload("res://scenes/card.tscn")
-	var leader = leader_path.instantiate()
+		highlight_starting_slots(false)
+		confirm_leader_placement()
+		rpc("confirm_leader_placement")
+		$"../InputManager".inputs_disabled = true
+		$"../CanvasLayer/LeaderPlacement".visible = false
+		game_start = false
+		
+	else:
+		var opponent_scene = get_parent().get_parent().get_node("OpponentScene")
+		leader_path = preload("res://scenes/opponent_card.tscn")
+		leader = leader_path.instantiate()
+		leader.name = "Leader"
+		opponent_scene.get_node("CardManager").add_child(leader)
+		slot = card_manager.reverse_card_slot($"../Field/CardSlots".get_node(slot_name))
+		opponent_cards_on_field.append(leader)
+		
 	var card_image_path = str("res://assets/" + leader_name + ".png")
 	leader.get_node("Image/CardImage").texture = load(card_image_path)
 	leader.card_type = card_database_ref.CARDS[leader_name][3]
@@ -219,10 +264,10 @@ func leader_placement(slot, leader_name):
 	leader.get_node("Health/Label").text = str(card_database_ref.CARDS[leader_name][1])
 	leader.get_node("Crown").visible = true
 	leader.get_node("Sugar").visible = false
-	leader.name = "Leader"
 	leader.get_node("AnimationPlayer").play("card_flip")
-	card_manager.enable_slot_detector(leader)
-	card_manager.add_child(leader)
+	
+	
+	
 	leader.position = slot.position
 	leader.card_is_in_slot = slot
 	leader.z_index = -1
@@ -230,8 +275,7 @@ func leader_placement(slot, leader_name):
 	slot.card_in_the_slot = leader
 	card_manager.cards_on_field.append(leader)
 	
-	highlight_starting_slots(false)
-	game_start = false
+	
 
 func highlight_starting_slots(boolean:bool):
 	var slots = [$"../Field/CardSlots/CardSlot", $"../Field/CardSlots/CardSlot2", $"../Field/CardSlots/CardSlot3", $"../Field/CardSlots/CardSlot4", $"../Field/CardSlots/CardSlot5", $"../Field/CardSlots/CardSlot6", $"../Field/CardSlots/CardSlot7", $"../Field/CardSlots/CardSlot8"]
@@ -245,4 +289,34 @@ func highlight_starting_slots(boolean:bool):
 
 
 func _on_player_scene_host_drew():
+	if multiplayer.is_server():
+		Autoload.game_state = Autoload.GamePhase.LEADER_PLACEMENT_1
+		start_leader_placement()
+		
+
+@rpc("any_peer")
+func start_leader_placement():
+	$"../CanvasLayer/LeaderPlacement".visible = true
+	enable_leader_placement()
+
+func enable_leader_placement():
+	$"../InputManager".inputs_disabled = false
 	highlight_starting_slots(true)
+
+@rpc("any_peer")
+func confirm_leader_placement():
+		if Autoload.game_state == Autoload.GamePhase.LEADER_PLACEMENT_1:
+			Autoload.game_state = Autoload.GamePhase.LEADER_PLACEMENT_2
+			if multiplayer.is_server():
+				rpc("start_leader_placement")
+		elif Autoload.game_state == Autoload.GamePhase.LEADER_PLACEMENT_2:
+			Autoload.game_state = Autoload.GamePhase.GAME
+			if multiplayer.is_server():
+				start_game()
+
+func start_game():
+	$"../InputManager".inputs_disabled = false
+
+
+func _on_player_scene_client_drew():
+	Autoload.game_state = Autoload.GamePhase.LEADER_PLACEMENT_1

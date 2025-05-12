@@ -211,7 +211,6 @@ script = ExtResource("1_25ufl")
 [node name="Image" type="Node2D" parent="."]
 
 [node name="CardBack" type="Sprite2D" parent="Image"]
-visible = false
 texture = ExtResource("2_cbkwe")
 
 [node name="CardImage" type="Sprite2D" parent="Image"]

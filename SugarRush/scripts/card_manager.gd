@@ -203,6 +203,7 @@ func highlight_card(card, hovered):
 		card.z_index = 1
 
 func select_card(card):
+	#print(card)
 	if !card.is_selected:
 		card.is_selected = true
 		$"../InputManager".card_selected = card
@@ -257,6 +258,7 @@ func card_move(player_id, card_slot_name, card_name):
 	else:
 		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
 		card = opponent_scene_ref.get_node("CardManager/"+card_name)
+		print(card_name)
 		card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
 		card.card_is_in_slot.card_in_slot = false
 		card.card_is_in_slot.card_in_the_slot = null

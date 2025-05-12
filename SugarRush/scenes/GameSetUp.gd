@@ -22,7 +22,7 @@ func host_set_up():
 	$EndTurnButton.visible = true
 	$EndTurnButton.disabled = false
 	
-	$InputManager.inputs_disabled = false
+	$InputManager.inputs_disabled = true
 	
 	emit_signal("host_drew")
 
