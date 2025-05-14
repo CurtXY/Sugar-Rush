@@ -40,13 +40,16 @@ func start_drag(card):
 	card.get_node("Ability").visible = false
 	card_being_dragged = card
 	card.scale = Vector2(1, 1)
+	if card.card_type == "Unit":
+		$"../BattleManager".highlight_card_slots(Autoload.leader.adjacent_card_slots, true)
 
 func finish_drag():
+	$"../BattleManager".highlight_card_slots(Autoload.leader.adjacent_card_slots, false)
 	card_being_dragged.scale = Vector2(1.05, 1.05)
 	var player_id = multiplayer.get_unique_id()
 	var card_slot_found = raycast_check_for_card_slot()
 	if card_slot_found and not card_slot_found.card_in_slot:
-		if card_being_dragged.card_type == "Unit":
+		if card_being_dragged.card_type == "Unit" and card_slot_found in Autoload.leader.adjacent_card_slots:
 			if card_being_dragged.get_node("Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
 				
 				play_card_here_and_clients_opponent(player_id, str(card_being_dragged.name), str(card_slot_found.name))
@@ -66,6 +69,8 @@ func finish_drag():
 			
 			else:
 				player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
+		else:
+			player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
 		if card_being_dragged.card_type == "Spell":
 			if card_being_dragged.get_node("Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
 				

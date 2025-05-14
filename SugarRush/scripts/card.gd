@@ -14,6 +14,7 @@ var offset = Vector2.ZERO
 var current_health : int 
 var move_lefts : int = 1
 var attack_lefts : int = 1
+var bake_count : int = 0
 
 var starting_position : Vector2
 var card_is_in_slot
@@ -24,6 +25,8 @@ var attack
 var sugar_cost
 var health
 var card_ability_script
+var perfect_bake : int
+var burnt_bake : int
 
 var ally_cards_adjacent = []
 var opponent_cards_adjacent = []

@@ -40,6 +40,11 @@ func draw_card(card_drawn_name):
 		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
 		new_card.health = card_database_reference.CARDS[card_drawn_name][1]
 		new_card.get_node("Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
+		new_card.perfect_bake = card_database_reference.CARDS[card_drawn_name][6]
+		new_card.burnt_bake = card_database_reference.CARDS[card_drawn_name][7]
+		var new_card_ability_script_path = card_database_reference.CARDS[card_drawn_name][5]
+		if new_card_ability_script_path:
+			new_card.card_ability_script = load(new_card_ability_script_path).new()
 	if new_card.card_type == "Spell":
 		new_card.get_node("Attack").visible = false
 		new_card.get_node("Health").visible = false

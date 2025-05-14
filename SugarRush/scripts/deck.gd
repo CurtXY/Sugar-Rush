@@ -4,7 +4,7 @@ const CARD_SCENE_PATH = "res://scenes/card.tscn"
 const HAND_COUNT = 5
 const CARD_DRAWN_SPEED = 0.3
 
-var player_deck = ["Flan", "Gateau", "Crème", "Flan", "Explosion", "Explosion"]
+var player_deck = ["Flan", "Gateau", "Crème", "Flan", "Explosion", "Explosion", "Crème", "Flan", "Gateau"]
 var player_leader = "Big Boss"
 
 var drawn_card_this_turn : bool = false
@@ -89,12 +89,18 @@ func draw_card(card_drawn_name):
 		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
 		new_card.health = card_database_reference.CARDS[card_drawn_name][1]
 		new_card.get_node("Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
+		new_card.perfect_bake = card_database_reference.CARDS[card_drawn_name][6]
+		new_card.burnt_bake = card_database_reference.CARDS[card_drawn_name][7]
+		var new_card_ability_script_path = card_database_reference.CARDS[card_drawn_name][5]
+		if new_card_ability_script_path:
+			new_card.card_ability_script = load(new_card_ability_script_path).new()
 	if new_card.card_type == "Spell":
 		new_card.get_node("Attack").visible = false
 		new_card.get_node("Health").visible = false
 		var new_card_ability_script_path = card_database_reference.CARDS[card_drawn_name][5]
 		if new_card_ability_script_path:
 			new_card.card_ability_script = load(new_card_ability_script_path).new()
+	# section plus trop utile vu que le leader n'est pas crée ici
 	if new_card.card_type == "Leader":
 		new_card.attack = card_database_reference.CARDS[card_drawn_name][0]
 		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
@@ -103,6 +109,7 @@ func draw_card(card_drawn_name):
 		new_card.get_node("Crown").visible = true
 		new_card.get_node("Sugar").visible = false
 		new_card.name = "Leader"
+	# //
 	$"../CardManager".add_child(new_card)
 	if new_card.name != "Leader":
 		new_card.name = card_drawn_name

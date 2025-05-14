@@ -38,17 +38,42 @@ func _on_end_turn_button_pressed():
 	#if !game_start:
 	sugar_update()
 	
-	var player_id = multiplayer.get_unique_id()
-	
-	rpc("change_turn", player_id)
-	
+	rpc("change_turn")
 
 @rpc("any_peer")
-func change_turn(player_id):
+func update_bake_count(player_id):
+	var cards
+	
+	if multiplayer.get_unique_id() == player_id:
+		cards = ally_cards_on_field
+	else:
+		cards = opponent_cards_on_field
+	
+	for card in cards:
+		card.bake_count += 1
+		
+
+@rpc("any_peer")
+func change_turn():
 	enable_end_button(true)
 	$"../InputManager".inputs_disabled = false
 	$"../Deck".deck_clicked()
 	
+	var player_id = multiplayer.get_unique_id()
+	
+	update_bake_count(player_id)
+	rpc("update_bake_count", player_id)
+	
+	check_bake_count()
+
+func check_bake_count():
+	for card in ally_cards_on_field:
+		if card.bake_count == card.perfect_bake:
+			print("cooked!")
+			card.card_ability_script.trigger_ability()
+		if card.bake_count == card.burnt_bake:
+			print("burnt")
+			destroy_card(card)
 
 func sugar_update():
 	max_sugar += 1 
@@ -203,7 +228,7 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 
 # mettre cette fonction dans la fonction d'attaque
 func destroy_card(card):
-	if card.health <= 0:
+	if card.health <= 0 or card.bake_count == card.burnt_bake:
 		card.card_is_in_slot.card_in_the_slot = null
 		card.card_is_in_slot.card_in_slot = false
 		card_manager.cards_on_field.erase(card)
@@ -238,6 +263,7 @@ func leader_placement(player_id, slot_name, leader_name):
 		card_manager.add_child(leader)
 		slot = $"../Field/CardSlots".get_node(slot_name)
 		ally_cards_on_field.append(leader)
+		Autoload.leader = leader
 		
 		highlight_starting_slots(false)
 		confirm_leader_placement()
@@ -320,3 +346,11 @@ func start_game():
 
 func _on_player_scene_client_drew():
 	Autoload.game_state = Autoload.GamePhase.LEADER_PLACEMENT_1
+
+func highlight_card_slots(slots, yes_or_no):
+	if yes_or_no == true:
+		for slot in slots:
+			slot.modulate = Color.ROYAL_BLUE
+	else :
+		for slot in slots:
+			slot.modulate = Color.WHITE

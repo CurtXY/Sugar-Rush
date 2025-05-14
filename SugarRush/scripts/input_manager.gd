@@ -48,8 +48,7 @@ func raycast_at_cursor():
 	parameters.position = get_global_mouse_position()
 	parameters.collide_with_areas = true
 	var result = space_state.intersect_point(parameters)
-	print(result)
-	print("cursor")
+	
 	if result.size() > 0:
 			for i in range(result.size()):
 					var result_collision_mask = result[i].collider.collision_mask
@@ -82,14 +81,24 @@ func raycast_move_or_attack():
 	
 	var player_id = multiplayer.get_unique_id()
 	
-	print(result)
-	print("movattack")
-	
 	#print(result)
 	if result.size() > 0:
 		# faut que je check si la souris est au même endroit qu'un slot dans la liste de la card_selected
+		result.sort_custom(highest_collision_mask)
+		
 		for i in range(result.size()):
+			
+			
 			var result_collision_mask = result[i].collider.collision_mask
+			
+			if result_collision_mask == COLLISION_MASK_OPPONENT_CARD:
+				if result[i].collider.get_parent() in card_selected.opponent_cards_adjacent:
+					if card_selected.attack_lefts != 0:
+						battle_manager.card_attack(player_id, str(card_selected.name), str(result[i].collider.get_parent().name))
+						battle_manager.rpc("card_attack", player_id, str(card_selected.name), str(result[i].collider.get_parent().name))
+						card_manager_reference.select_card(card_selected)
+						return
+			
 			if result_collision_mask == COLLISION_MASK_CARD_SLOT:
 				var result_item = result[i].collider.get_parent()
 				# à revoir, car provoque des erreurs, soit le click ne fait rien du tout
@@ -106,14 +115,11 @@ func raycast_move_or_attack():
 						return
 				else:
 					card_manager_reference.select_card(card_selected)
-			if result_collision_mask == COLLISION_MASK_OPPONENT_CARD:
-				if result[i].collider.get_parent() in card_selected.opponent_cards_adjacent:
-					if card_selected.attack_lefts != 0:
-						battle_manager.card_attack(player_id, str(card_selected.name), str(result[i].collider.get_parent().name))
-						battle_manager.rpc("card_attack", player_id, str(card_selected.name), str(result[i].collider.get_parent().name))
-						card_manager_reference.select_card(card_selected)
-						return
 			#if result_collision_mask == COLLISION_MASK_DETECTOR:
 				#return
 	else:
 		card_manager_reference.select_card(card_selected)
+
+func highest_collision_mask(a, b):
+	if a.collider.collision_mask > b.collider.collision_mask:
+		pass

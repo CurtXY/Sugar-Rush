@@ -14,8 +14,8 @@ func host_set_up():
 	$BattleManager.current_sugar = STARTING_SUGAR
 	$BattleManager.opponent_sugar = STARTING_SUGAR
 	
-	get_parent().get_node("OpponentScene/OpponentDeck").deck_size = 7
-	get_parent().get_node("OpponentScene/OpponentDeck/DeckCount").text = str(7)
+	get_parent().get_node("OpponentScene/OpponentDeck").deck_size = 10
+	get_parent().get_node("OpponentScene/OpponentDeck/DeckCount").text = str(10)
 	
 	await $Deck.draw_initial_hand()
 	
@@ -35,8 +35,8 @@ func client_set_up():
 	$BattleManager.current_sugar = STARTING_SUGAR
 	$BattleManager.opponent_sugar = STARTING_SUGAR
 	
-	get_parent().get_node("OpponentScene/OpponentDeck").deck_size = 7
-	get_parent().get_node("OpponentScene/OpponentDeck/DeckCount").text = str(7)
+	get_parent().get_node("OpponentScene/OpponentDeck").deck_size = 10
+	get_parent().get_node("OpponentScene/OpponentDeck/DeckCount").text = str(10)
 	
 	$Deck.draw_initial_hand()
 	

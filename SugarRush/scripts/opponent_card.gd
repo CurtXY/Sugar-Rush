@@ -10,3 +10,6 @@ var sugar_cost
 var move_lefts
 var attack_lefts
 var card_ability_script
+var bake_count : int
+var perfect_bake
+var burnt_bake
