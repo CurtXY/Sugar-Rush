@@ -51,6 +51,7 @@ func update_bake_count(player_id):
 	
 	for card in cards:
 		card.bake_count += 1
+		card.get_node("BakeCount/Label").text = str(card.bake_count)
 		
 
 @rpc("any_peer")
@@ -65,15 +66,22 @@ func change_turn():
 	rpc("update_bake_count", player_id)
 	
 	check_bake_count()
+	
+
 
 func check_bake_count():
+	var player_id = multiplayer.get_unique_id()
 	for card in ally_cards_on_field:
-		if card.bake_count == card.perfect_bake:
-			print("cooked!")
-			card.card_ability_script.trigger_ability()
-		if card.bake_count == card.burnt_bake:
-			print("burnt")
-			destroy_card(card)
+		if card.card_type != "Leader":
+			if card.bake_count == card.perfect_bake:
+				#print("cooked!")
+				if card.card_ability_script:
+					card.card_ability_script.trigger_ability()
+			if card.bake_count == card.burnt_bake:
+				#print("burnt")
+				destroy_card(player_id, str(card.name), true)
+				rpc("destroy_card",player_id, str(card.name), true)
+
 
 func sugar_update():
 	max_sugar += 1 
@@ -172,22 +180,26 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		attacked_card.get_node("Health/Label").text = str(max(0, attacked_card.health))
 		attacking_card.get_node("Health/Label").text = str(max(0, attacking_card.health))
 		
-		if attacked_card.health <= 0:
-			attacked_card.card_is_in_slot.card_in_the_slot = null
-			attacked_card.card_is_in_slot.card_in_slot = false
-			card_manager.cards_on_field.erase(attacked_card)
-			opponent_cards_on_field.erase(attacked_card)
-			if attacked_card.card_type == "Leader":
-				check_win_or_lose(attacked_card)
-			attacked_card.queue_free()
-		if attacking_card.health <= 0:
-			attacking_card.card_is_in_slot.card_in_the_slot = null
-			attacking_card.card_is_in_slot.card_in_slot = false
-			card_manager.cards_on_field.erase(attacking_card)
-			ally_cards_on_field.erase(attacking_card)
-			if attacking_card.card_type == "Leader":
-				check_win_or_lose(attacking_card)
-			attacking_card.queue_free()
+		destroy_card(player_id, str(attacked_card.name), false)
+		#rpc("destroy_card", player_id, str(attacked_card.name))
+		#if attacked_card.health <= 0:
+			#attacked_card.card_is_in_slot.card_in_the_slot = null
+			#attacked_card.card_is_in_slot.card_in_slot = false
+			#card_manager.cards_on_field.erase(attacked_card)
+			#opponent_cards_on_field.erase(attacked_card)
+			#if attacked_card.card_type == "Leader":
+				#check_win_or_lose(attacked_card)
+			#attacked_card.queue_free()
+		destroy_card(player_id, str(attacking_card.name), true)
+		#rpc("destroy_card", player_id, str(attacking_card.name))
+		#if attacking_card.health <= 0:
+			#attacking_card.card_is_in_slot.card_in_the_slot = null
+			#attacking_card.card_is_in_slot.card_in_slot = false
+			#card_manager.cards_on_field.erase(attacking_card)
+			#ally_cards_on_field.erase(attacking_card)
+			#if attacking_card.card_type == "Leader":
+				#check_win_or_lose(attacking_card)
+			#attacking_card.queue_free()
 	
 	else:
 		attacking_card = get_parent().get_parent().get_node("OpponentScene/CardManager/"+attacking_card_name)
@@ -209,25 +221,49 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		attacked_card.get_node("Health/Label").text = str(max(0, attacked_card.health))
 		attacking_card.get_node("Health/Label").text = str(max(0, attacking_card.health))
 		
-		if attacked_card.health <= 0:
-			attacked_card.card_is_in_slot.card_in_the_slot = null
-			attacked_card.card_is_in_slot.card_in_slot = false
-			card_manager.cards_on_field.erase(attacked_card)
-			ally_cards_on_field.erase(attacked_card)
-			if attacked_card.card_type == "Leader":
-				check_win_or_lose(attacked_card)
-			attacked_card.queue_free()
-		if attacking_card.health <= 0:
-			attacking_card.card_is_in_slot.card_in_the_slot = null
-			attacking_card.card_is_in_slot.card_in_slot = false
-			card_manager.cards_on_field.erase(attacking_card)
-			opponent_cards_on_field.erase(attacking_card)
-			if attacking_card.card_type == "Leader":
-				check_win_or_lose(attacking_card)
-			attacking_card.queue_free()
+		print(attacking_card, attacked_card)
+		
+		destroy_card(player_id, str(attacked_card.name), true)
+		#rpc("destroy_card", player_id, str(attacked_card.name))
+		#if attacked_card.health <= 0:
+			#attacked_card.card_is_in_slot.card_in_the_slot = null
+			#attacked_card.card_is_in_slot.card_in_slot = false
+			#card_manager.cards_on_field.erase(attacked_card)
+			#ally_cards_on_field.erase(attacked_card)
+			#if attacked_card.card_type == "Leader":
+				#check_win_or_lose(attacked_card)
+			#attacked_card.queue_free()
+			
+		destroy_card(player_id, str(attacking_card.name), false)
+		#rpc("destroy_card", player_id, str(attacking_card.name))
+		#if attacking_card.health <= 0:
+			#attacking_card.card_is_in_slot.card_in_the_slot = null
+			#attacking_card.card_is_in_slot.card_in_slot = false
+			#card_manager.cards_on_field.erase(attacking_card)
+			#opponent_cards_on_field.erase(attacking_card)
+			#if attacking_card.card_type == "Leader":
+				#check_win_or_lose(attacking_card)
+			#attacking_card.queue_free()
 
 # mettre cette fonction dans la fonction d'attaque
-func destroy_card(card):
+@rpc("any_peer")
+func destroy_card(player_id, card_name, ally: bool):
+	var card 
+	var opponent_scene = get_parent().get_parent().get_node("OpponentScene")
+	
+	if player_id == multiplayer.get_unique_id():
+		if ally:
+			card = card_manager.get_node(card_name)
+		else:
+			card = opponent_scene.get_node("CardManager/"+ card_name)
+	else:
+		if ally:
+			card = card_manager.get_node(card_name)
+			#card = opponent_scene.get_node("CardManager/"+ card_name)
+		else:
+			card = opponent_scene.get_node("CardManager/"+ card_name)
+			#card = card_manager.get_node(card_name)
+	
 	if card.health <= 0 or card.bake_count == card.burnt_bake:
 		card.card_is_in_slot.card_in_the_slot = null
 		card.card_is_in_slot.card_in_slot = false
@@ -238,6 +274,11 @@ func destroy_card(card):
 			opponent_cards_on_field.erase(card)
 		if card.card_type == "Leader":
 			check_win_or_lose(card)
+		
+		for ally_card in ally_cards_on_field:
+			card_manager.enable_slot_detector(ally_card)
+			card_manager.enable_slot_detector(ally_card)
+		
 		card.queue_free()
 
 func check_win_or_lose(card):

@@ -90,7 +90,7 @@ func raycast_move_or_attack():
 			
 			
 			var result_collision_mask = result[i].collider.collision_mask
-			
+			print(result_collision_mask)
 			if result_collision_mask == COLLISION_MASK_OPPONENT_CARD:
 				if result[i].collider.get_parent() in card_selected.opponent_cards_adjacent:
 					if card_selected.attack_lefts != 0:
@@ -122,4 +122,5 @@ func raycast_move_or_attack():
 
 func highest_collision_mask(a, b):
 	if a.collider.collision_mask > b.collider.collision_mask:
-		pass
+		return true
+	return false

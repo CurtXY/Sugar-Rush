@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://bqfff15n67wy2"]
+[gd_scene load_steps=19 format=3 uid="uid://bqfff15n67wy2"]
 
 [ext_resource type="Script" path="res://scripts/card.gd" id="1_o1u0l"]
 [ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="2_4a72t"]
@@ -19,6 +19,11 @@ font_color = Color(0.00261779, 0.00261779, 0.00261779, 1)
 [sub_resource type="LabelSettings" id="LabelSettings_woqt5"]
 font_size = 13
 font_color = Color(0.00351917, 0.00351917, 0.00351917, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_lmdah"]
+font_color = Color(0.988235, 0.0470588, 0.0980392, 1)
+outline_size = 3
+outline_color = Color(0.0274091, 0.0274092, 0.0274092, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1ashx"]
 size = Vector2(64, 96)
@@ -109,6 +114,18 @@ tracks/6/keys = {
 "update": 0,
 "values": [Vector2(1, 1)]
 }
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("BakeCount:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.0117647)]
+}
 
 [sub_resource type="Animation" id="Animation_40fl4"]
 resource_name = "card_flip"
@@ -197,6 +214,18 @@ tracks/6/keys = {
 "update": 0,
 "values": [Vector2(1, 1), Vector2(0.1, 1), Vector2(1, 1)]
 }
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("BakeCount:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0.18, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.0117647), Color(1, 1, 1, 1)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_4d0lo"]
 _data = {
@@ -270,6 +299,19 @@ offset_right = 4.0
 offset_bottom = 9.0
 text = "0"
 label_settings = SubResource("LabelSettings_woqt5")
+
+[node name="BakeCount" type="Node2D" parent="."]
+modulate = Color(1, 1, 1, 0.0117647)
+
+[node name="Label" type="Label" parent="BakeCount"]
+offset_left = 18.0
+offset_top = -54.0
+offset_right = 36.0
+offset_bottom = -31.0
+text = "0"
+label_settings = SubResource("LabelSettings_lmdah")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Area2D" type="Area2D" parent="."]
 
