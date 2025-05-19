@@ -2,7 +2,7 @@ extends Node2D
 
 
 const DEFAULT_CARD_MOVE_SPEED = 0.2
-const CARD_WIDTH = 70
+const CARD_WIDTH = 100
 const HAND_Y_POSITION = 830
 
 var player_hand = []

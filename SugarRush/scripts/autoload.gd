@@ -8,3 +8,5 @@ var host_name : String = "Host"
 var client_name : String = "Client"
 
 var leader
+
+var card_select

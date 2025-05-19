@@ -2,6 +2,7 @@ extends Node2D
 
 signal left_mouse_button_clicked
 signal left_mouse_button_released
+signal mouse_clicked
 
 const COLLISION_MASK_CARD = 1
 const COLLISION_MASK_CARD_SLOT = 2
@@ -30,7 +31,10 @@ func _input(event):
 			if slot:
 				battle_manager.leader_placement(player_id, str(slot.name), deck_reference.player_leader)
 				battle_manager.rpc("leader_placement", player_id, str(slot.name), deck_reference.player_leader)
-				
+		elif event.pressed and battle_manager.selection:
+			Autoload.card_select = raycast_for_card_selection()
+			battle_manager.selection = false
+			emit_signal("mouse_clicked")
 		elif event.pressed and !card_selected:
 			raycast_at_cursor()
 			emit_signal("left_mouse_button_clicked")
@@ -41,7 +45,7 @@ func _input(event):
 			emit_signal("left_mouse_button_released")
 
 func raycast_at_cursor():
-	if inputs_disabled:
+	if inputs_disabled or battle_manager.selection:
 		return
 	var space_state = get_world_2d().direct_space_state
 	var parameters = PhysicsPointQueryParameters2D.new()
@@ -124,3 +128,19 @@ func highest_collision_mask(a, b):
 	if a.collider.collision_mask > b.collider.collision_mask:
 		return true
 	return false
+
+func raycast_for_card_selection():
+	if inputs_disabled:
+		return
+	var space_state = get_world_2d().direct_space_state
+	var parameters = PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	var result = space_state.intersect_point(parameters)
+	
+	if result.size() > 0:
+		for i in range(result.size()):
+				var result_collision_mask = result[i].collider.collision_mask
+				if result_collision_mask == COLLISION_MASK_CARD:
+					var card_found = result[i].collider.get_parent()
+					return card_found

@@ -15,7 +15,7 @@ var current_sugar : int
 var opponent_sugar : int 
 
 var game_start : bool = true
-
+var selection :bool = false
 
 func _ready():
 	for i in range($"../Field/CardSlots".get_children().size()):
@@ -67,6 +67,9 @@ func change_turn():
 	
 	check_bake_count()
 	
+	for card in ally_cards_on_field:
+		card_manager.enable_slot_detector(card)
+		card_manager.enable_slot_detector(card)
 
 
 func check_bake_count():
@@ -76,11 +79,13 @@ func check_bake_count():
 			if card.bake_count == card.perfect_bake:
 				#print("cooked!")
 				if card.card_ability_script:
-					card.card_ability_script.trigger_ability()
+					if card.card_ability_script.effect_type == "OppAdj":
+						card.card_ability_script.effect_value = card.opponent_cards_adjacent
+					card.card_ability_script.trigger_ability(player_id, $".")
 			if card.bake_count == card.burnt_bake:
 				#print("burnt")
 				destroy_card(player_id, str(card.name), true)
-				rpc("destroy_card",player_id, str(card.name), true)
+				rpc("destroy_card",player_id, str(card.name), false)
 
 
 func sugar_update():
@@ -323,6 +328,7 @@ func leader_placement(player_id, slot_name, leader_name):
 		opponent_cards_on_field.append(leader)
 		
 	var card_image_path = str("res://assets/" + leader_name + ".png")
+	leader.scale = Vector2(1.5, 1.5)
 	leader.get_node("Image/CardImage").texture = load(card_image_path)
 	leader.card_type = card_database_ref.CARDS[leader_name][3]
 	leader.attack = card_database_ref.CARDS[leader_name][0]
@@ -395,3 +401,51 @@ func highlight_card_slots(slots, yes_or_no):
 	else :
 		for slot in slots:
 			slot.modulate = Color.WHITE
+
+func highlight_cards(cards, yes_or_no):
+	if yes_or_no == true:
+		for card in cards:
+			card.modulate = Color.ROYAL_BLUE
+	else:
+		for card in cards:
+			card.modulate = Color.WHITE
+
+func boost_card(selection, attack_boost, health_boost):
+	var player_id = multiplayer.get_unique_id()
+	if selection == "ally":
+		var allies = []
+		for ally in ally_cards_on_field:
+			if ally.card_type == "Unit":
+				allies.append(ally)
+		highlight_cards(allies, true)
+		
+		await wait_for_mouse_click()
+		
+		if Autoload.card_select:
+			card_stat_boost(player_id, str(Autoload.card_select.name), attack_boost, health_boost)
+			rpc("card_stat_boost", player_id, str(Autoload.card_select.name), attack_boost, health_boost)
+			highlight_cards(allies, false)
+
+func wait_for_mouse_click():
+	return await $"../InputManager".mouse_clicked
+
+@rpc("any_peer")
+func card_stat_boost(player_id, card_name, attack_boost, health_boost):
+	var card
+	
+	if multiplayer.get_unique_id() == player_id:
+		card = card_manager.get_node(card_name)
+	else :
+		var opponent_scene = get_parent().get_parent().get_node("OpponentScene")
+		card = opponent_scene.get_node("CardManager/"+card_name)
+	
+	if attack_boost > 0:
+		card.attack += attack_boost
+		card.get_node("Attack/Label").text = str(card.attack)
+	if health_boost > 0:
+		card.health += health_boost
+		card.get_node("Health/Label").text = str(card.health)
+
+@rpc("any_peer")
+func reduc_adj_opponents():
+	pass

@@ -30,6 +30,8 @@ func draw_card(card_drawn_name):
 	var new_card = card_scene.instantiate()
 	var card_image_path = str("res://assets/" + card_drawn_name + ".png")
 	new_card.get_node("Image/CardImage").texture = load(card_image_path)
+	new_card.get_node("Image/CardImage").scale = Vector2(0.026, 0.026)
+	new_card.scale = Vector2(1.5, 1.5)
 	new_card.sugar_cost = card_database_reference.CARDS[card_drawn_name][2]
 	new_card.get_node("Sugar/Label").text = str(card_database_reference.CARDS[card_drawn_name][2])
 	new_card.card_type = card_database_reference.CARDS[card_drawn_name][3]

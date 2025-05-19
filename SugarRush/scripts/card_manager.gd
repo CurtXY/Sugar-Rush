@@ -11,6 +11,7 @@ var screen_size
 var cards_on_field = []
 
 @onready var player_hand_reference = $"../PlayerHand"
+@onready var battle_manager = $"../BattleManager"
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -39,13 +40,13 @@ func start_drag(card):
 		return
 	card.get_node("Ability").visible = false
 	card_being_dragged = card
-	card.scale = Vector2(1, 1)
+	#card.scale = Vector2(1, 1)
 	if card.card_type == "Unit":
 		$"../BattleManager".highlight_card_slots(Autoload.leader.adjacent_card_slots, true)
 
 func finish_drag():
 	$"../BattleManager".highlight_card_slots(Autoload.leader.adjacent_card_slots, false)
-	card_being_dragged.scale = Vector2(1.05, 1.05)
+	card_being_dragged.scale = Vector2(1.5, 1.5)
 	var player_id = multiplayer.get_unique_id()
 	var card_slot_found = raycast_check_for_card_slot()
 	if card_slot_found and not card_slot_found.card_in_slot:
@@ -103,6 +104,10 @@ func play_card_here_and_clients_opponent(player_id, card_name, card_slot_name):
 		is_hovering_on_card = false
 		$"../BattleManager".ally_cards_on_field.append(card)
 		enable_slot_detector(card)
+		if card.card_ability_script:
+			if card.card_ability_script.has_method("trigger_summon"):
+				card.card_ability_script.trigger_summon(player_id, $"../BattleManager")
+				print("pouvoir invocation")
 		
 	else:
 		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
@@ -201,10 +206,10 @@ func on_hovered_off_card(card):
 
 func highlight_card(card, hovered):
 	if hovered:
-		card.scale = Vector2(1.2, 1.2)
+		card.scale = Vector2(2, 2)
 		card.z_index = 2
 	else:
-		card.scale = Vector2(1, 1)
+		card.scale = Vector2(1.5, 1.5)
 		card.z_index = 1
 
 func select_card(card):
@@ -213,7 +218,7 @@ func select_card(card):
 		card.is_selected = true
 		$"../InputManager".card_selected = card
 		card.modulate = Color.CRIMSON
-		card.scale = Vector2(1.2, 1.2)
+		card.scale = Vector2(1.75, 1.75)
 
 		#Highlights adjacents card slots ; card slots available for movement
 		
@@ -225,7 +230,7 @@ func select_card(card):
 		card.is_selected = false
 		$"../InputManager".card_selected = null
 		card.modulate = Color.WHITE
-		card.scale = Vector2(1, 1)
+		card.scale = Vector2(1.5, 1.5)
 		
 		for i in card.adjacent_card_slots:
 			i.modulate = Color.WHITE
