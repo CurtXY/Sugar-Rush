@@ -6,7 +6,7 @@ CB 4.
 "
 var selection = "ally"
 
-var effect_type
+var effect_type = "Ally"
 var effect_value
 
 var attack_boost = 1

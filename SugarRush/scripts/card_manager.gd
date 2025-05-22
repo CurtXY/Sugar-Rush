@@ -262,8 +262,9 @@ func card_move(player_id, card_slot_name, card_name):
 		for i in card.adjacent_card_slots:
 			i.modulate = Color.WHITE
 		card.adjacent_card_slots.clear()
-		enable_slot_detector(card)
-		enable_slot_detector(card)
+		for ally in battle_manager.ally_cards_on_field:
+			enable_slot_detector(ally)
+			enable_slot_detector(ally)
 		
 	else:
 		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
@@ -278,6 +279,13 @@ func card_move(player_id, card_slot_name, card_name):
 		card_slot.card_in_the_slot = card
 		card.card_is_in_slot = card_slot
 
+func switch_places(card_1, card_2):
+	var card_slot_1 = card_1.card_is_in_slot
+	var card_slot_2 = card_2.card_is_in_slot
+	card_move(Autoload.player_id, str(card_slot_1.name), str(card_2.name))
+	rpc("card_move", Autoload.player_id, str(card_slot_2.name), str(card_1.name))
+	card_move(Autoload.player_id, str(card_slot_2.name), str(card_1.name))
+	rpc("card_move", Autoload.player_id, str(card_slot_1.name), str(card_2.name))
 
 func reverse_card_slot(card_slot):
 	var card_slots = $"../Field/CardSlots".get_children()

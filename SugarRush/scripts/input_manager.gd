@@ -109,18 +109,31 @@ func raycast_move_or_attack():
 				#if result_item == card_selected :
 					#card_manager_reference.select_card(card_selected)
 					#return
-				if result_item in card_selected.adjacent_card_slots:
+				if result_item.card_in_slot == true:
+					if card_selected.move_lefts != 0:
+						if result_item.card_in_the_slot != card_selected:
+							card_manager_reference.switch_places(result_item.card_in_the_slot, card_selected)
+							card_manager_reference.select_card(card_selected)
+					else:
+						card_manager_reference.select_card(card_selected)
+				elif result_item in card_selected.adjacent_card_slots:
 					if card_selected.move_lefts != 0:
 						card_manager_reference.card_move(player_id, str(result_item.name), str(card_selected.name))
 						card_manager_reference.rpc("card_move", player_id, str(result_item.name), str(card_selected.name))
 						card_manager_reference.select_card(card_selected)
 						return
-					else:
-						return
+					#else:
+						#pass # return ?
 				else:
 					card_manager_reference.select_card(card_selected)
-			#if result_collision_mask == COLLISION_MASK_DETECTOR:
-				#return
+			#if result[i].collider.get_parent() == card_selected:
+				#card_manager_reference.select_card(card_selected)
+			if result_collision_mask == COLLISION_MASK_CARD:
+				var result_item = result[i].collider.get_parent()
+				if result_item == card_selected:
+					#card_manager_reference.switch_places(result_item, card_selected)
+				#else:
+					card_manager_reference.select_card(card_selected)
 	else:
 		card_manager_reference.select_card(card_selected)
 

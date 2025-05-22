@@ -4,7 +4,7 @@ const CARD_SCENE_PATH = "res://scenes/card.tscn"
 const HAND_COUNT = 5
 const CARD_DRAWN_SPEED = 0.3
 
-var player_deck = ["JiangshiMaid", "MeringueNeko", "Macaron", "JiangshiMaid", "Cupcake", "Cupcake", "Crème", "JiangshiMaid", "MeringueNeko"]
+var player_deck = ["JiangshiMaid", "Macaron", "Macaron", "JiangshiMaid", "Macaron", "Sandwiches", "Sandwiches", "Sandwiches", "MeringueNeko"]
 var player_leader = "Big Boss"
 
 var drawn_card_this_turn : bool = false
@@ -90,6 +90,7 @@ func draw_card(card_drawn_name):
 		new_card.attack = card_database_reference.CARDS[card_drawn_name][0]
 		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
 		new_card.health = card_database_reference.CARDS[card_drawn_name][1]
+		new_card.current_health = new_card.health
 		new_card.get_node("Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
 		new_card.perfect_bake = card_database_reference.CARDS[card_drawn_name][6]
 		new_card.burnt_bake = card_database_reference.CARDS[card_drawn_name][7]
@@ -107,6 +108,7 @@ func draw_card(card_drawn_name):
 		new_card.attack = card_database_reference.CARDS[card_drawn_name][0]
 		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
 		new_card.health = card_database_reference.CARDS[card_drawn_name][1]
+		new_card.current_health = new_card.health
 		new_card.get_node("Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
 		new_card.get_node("Crown").visible = true
 		new_card.get_node("Sugar").visible = false

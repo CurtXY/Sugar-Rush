@@ -6,6 +6,9 @@ signal client_drew
 const STARTING_SUGAR = 1
 
 func host_set_up():
+	Autoload.player_id = multiplayer.get_unique_id()
+	Autoload.battle_manager = $BattleManager
+	Autoload.opponent_scene = get_parent().get_node("OpponentScene")
 	
 	$CanvasLayer/MyLabel.text = Autoload.host_name
 	$CanvasLayer/OppLabel.text = Autoload.client_name
@@ -27,6 +30,9 @@ func host_set_up():
 	emit_signal("host_drew")
 
 func client_set_up():
+	Autoload.player_id = multiplayer.get_unique_id()
+	Autoload.battle_manager = $BattleManager
+	Autoload.opponent_scene = get_parent().get_node("OpponentScene")
 	
 	$CanvasLayer/MyLabel.text = Autoload.client_name
 	$CanvasLayer/OppLabel.text = Autoload.host_name

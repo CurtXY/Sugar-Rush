@@ -3,7 +3,7 @@ extends Node2D
 const PORT = 12345
 
 # faudra remplacer par une adresse pour le test
-const SERVER_ADRESS = "localhost"
+var SERVER_ADRESS = "192.168.0.1"
 
 var peer = ENetMultiplayerPeer.new()
 

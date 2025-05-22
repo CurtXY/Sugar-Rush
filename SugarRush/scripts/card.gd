@@ -3,7 +3,9 @@ class_name Card
 
 signal hovered
 signal hovered_off
-
+signal kill
+signal boosted(atk_boost, hp_boost, card_name)
+signal damaged
 
 var playable : bool = true
 var is_floating : bool = true
@@ -27,6 +29,7 @@ var health
 var card_ability_script
 var perfect_bake : int
 var burnt_bake : int
+var damaged_this_turn : bool = false
 
 var ally_cards_adjacent = []
 var opponent_cards_adjacent = []
@@ -36,7 +39,30 @@ var adjacent_card_slots = []
 func _ready():
 	# toutes les cartes doivent être enfant de CardManager
 	get_parent().connect_card_signals(self)
+	connect("kill", on_kill)
+	connect("boosted", on_boosted)
+	connect("damaged", on_damaged)
+	Autoload.battle_manager.connect("end_turn", on_end_turn)
 
+func on_kill():
+	if card_ability_script.has_method("trigger_kill"):
+		card_ability_script.trigger_kill(Autoload.player_id, Autoload.battle_manager)
+
+func on_boosted(atk_boost, hp_boost, card_name):
+	for ally in Autoload.battle_manager.ally_cards_on_field:
+		if ally.card_type == "Unit":
+			if ally.card_ability_script.has_method("trigger_perma") and str(ally.name) != card_name:
+				ally.card_ability_script.trigger_perma(Autoload.player_id, Autoload.battle_manager, atk_boost, hp_boost)
+
+func on_damaged():
+	if card_type == "Unit":
+		if card_ability_script.has_method("trigger_damage"):
+			card_ability_script.trigger_damage(Autoload.player_id, Autoload.battle_manager, self)
+
+func on_end_turn():
+	if card_type == "Unit" and self in Autoload.battle_manager.ally_cards_on_field:
+		if card_ability_script.has_method("trigger_endturn"):
+			card_ability_script.trigger_endturn(Autoload.player_id, Autoload.battle_manager, self)
 
 func _on_area_2d_mouse_entered():
 	emit_signal("hovered", self)

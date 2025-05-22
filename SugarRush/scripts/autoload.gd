@@ -10,3 +10,9 @@ var client_name : String = "Client"
 var leader
 
 var card_select
+
+var player_id 
+
+var battle_manager 
+
+var opponent_scene
