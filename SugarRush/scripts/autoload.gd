@@ -16,3 +16,9 @@ var player_id
 var battle_manager 
 
 var opponent_scene
+
+var UI_selection
+
+var input_manager
+
+var card_manager

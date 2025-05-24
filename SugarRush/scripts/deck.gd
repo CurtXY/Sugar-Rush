@@ -4,7 +4,7 @@ const CARD_SCENE_PATH = "res://scenes/card.tscn"
 const HAND_COUNT = 5
 const CARD_DRAWN_SPEED = 0.3
 
-var player_deck = ["JiangshiMaid", "Macaron", "Macaron", "JiangshiMaid", "Macaron", "Sandwiches", "Sandwiches", "Sandwiches", "MeringueNeko"]
+var player_deck = ["JiangshiMaid", "TakiyashaHime", "TakiyashaHime", "JiangshiMaid", "TakiyashaHime", "EnUneBouchée", "EnUneBouchée", "EnUneBouchée", "JiangshiMaid"]
 var player_leader = "Big Boss"
 
 var drawn_card_this_turn : bool = false

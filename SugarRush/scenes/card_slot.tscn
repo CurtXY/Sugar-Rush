@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://08kklsk7dac6"]
 
 [ext_resource type="Texture2D" uid="uid://bgr1j5pvchcjq" path="res://assets/CardSlotImage.png" id="1_adfph"]
-[ext_resource type="Script" path="res://scripts/card_slot.gd" id="1_qywjd"]
+[ext_resource type="Script" uid="uid://chsdreuai2ewy" path="res://scripts/card_slot.gd" id="1_qywjd"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tjoyo"]
 size = Vector2(62, 94)

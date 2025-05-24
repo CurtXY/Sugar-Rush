@@ -9,6 +9,9 @@ func host_set_up():
 	Autoload.player_id = multiplayer.get_unique_id()
 	Autoload.battle_manager = $BattleManager
 	Autoload.opponent_scene = get_parent().get_node("OpponentScene")
+	Autoload.UI_selection = $CanvasLayer/Selection
+	Autoload.input_manager = $InputManager
+	Autoload.card_manager = $CardManager
 	
 	$CanvasLayer/MyLabel.text = Autoload.host_name
 	$CanvasLayer/OppLabel.text = Autoload.client_name
@@ -33,6 +36,9 @@ func client_set_up():
 	Autoload.player_id = multiplayer.get_unique_id()
 	Autoload.battle_manager = $BattleManager
 	Autoload.opponent_scene = get_parent().get_node("OpponentScene")
+	Autoload.UI_selection = $CanvasLayer/Selection
+	Autoload.input_manager = $InputManager
+	Autoload.card_manager = $CardManager
 	
 	$CanvasLayer/MyLabel.text = Autoload.client_name
 	$CanvasLayer/OppLabel.text = Autoload.host_name

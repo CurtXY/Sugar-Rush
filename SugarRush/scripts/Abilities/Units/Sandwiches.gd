@@ -12,11 +12,34 @@ var effect_value
 var evolve : bool = false
 
 var heal = 1
-
+var attack_reduc = 1
+var health_reduc = 0
 
 @rpc("any_peer")
 func trigger_ability(player_id, battle_manager):
-	pass
+	var cards_to_apply = []
+	var cards_to_highlight = []
+	
+	for opponent in battle_manager.opponent_cards_on_field:
+		if opponent.card_type == "Unit":
+			cards_to_highlight.append(opponent)
+	var count = 2
+	while count != 0:
+		battle_manager.highlight_cards(cards_to_highlight, true)
+		await battle_manager.card_selection()
+		var card_selected = Autoload.card_select
+		if card_selected.card_type == "Unit" and card_selected in battle_manager.opponent_cards_on_field:
+			count -= 1
+			cards_to_apply.append(card_selected)
+			battle_manager.highlight_cards(cards_to_highlight, false)
+			cards_to_highlight.erase(card_selected)
+			
+		#else:
+			#trigger_ability(player_id, battle_manager)
+	
+	for card in cards_to_apply:
+		battle_manager.card_stat_reduc(player_id, str(card.name), attack_reduc, health_reduc)
+		battle_manager.rpc("card_stat_reduc", player_id, str(card.name), attack_reduc, health_reduc)
 
 @rpc("any_peer")
 func trigger_summon(player_id, battle_manager):

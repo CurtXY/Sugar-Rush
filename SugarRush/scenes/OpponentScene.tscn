@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://bqkparuttct4p"]
 
-[ext_resource type="Script" path="res://scripts/opponent_hand.gd" id="2_qrbjq"]
-[ext_resource type="Script" path="res://scripts/opponent_deck.gd" id="3_nmfk1"]
+[ext_resource type="Script" uid="uid://dskrhnxjg4s7h" path="res://scripts/opponent_hand.gd" id="2_qrbjq"]
+[ext_resource type="Script" uid="uid://dp781qg4nbtld" path="res://scripts/opponent_deck.gd" id="3_nmfk1"]
 [ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="4_qq3wm"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_ph4l6"]

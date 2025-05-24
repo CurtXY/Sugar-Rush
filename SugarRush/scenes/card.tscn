@@ -1,6 +1,6 @@
 [gd_scene load_steps=19 format=3 uid="uid://bqfff15n67wy2"]
 
-[ext_resource type="Script" path="res://scripts/card.gd" id="1_o1u0l"]
+[ext_resource type="Script" uid="uid://cs5csf0eq828o" path="res://scripts/card.gd" id="1_o1u0l"]
 [ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="2_4a72t"]
 [ext_resource type="Texture2D" uid="uid://d343dap0rayfq" path="res://assets/JiangshiMaid.png" id="3_kwfd1"]
 [ext_resource type="Texture2D" uid="uid://ee8lgwcfs12" path="res://assets/SugarCost.png" id="4_64gx6"]
@@ -229,8 +229,8 @@ tracks/7/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_4d0lo"]
 _data = {
-"RESET": SubResource("Animation_ytyjy"),
-"card_flip": SubResource("Animation_40fl4")
+&"RESET": SubResource("Animation_ytyjy"),
+&"card_flip": SubResource("Animation_40fl4")
 }
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l4w7s"]
@@ -320,7 +320,7 @@ shape = SubResource("RectangleShape2D_1ashx")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
-"": SubResource("AnimationLibrary_4d0lo")
+&"": SubResource("AnimationLibrary_4d0lo")
 }
 
 [node name="SlotDetector" type="Area2D" parent="."]

@@ -157,3 +157,6 @@ func raycast_for_card_selection():
 				if result_collision_mask == COLLISION_MASK_CARD:
 					var card_found = result[i].collider.get_parent()
 					return card_found
+				elif result_collision_mask == COLLISION_MASK_OPPONENT_CARD:
+					var card_found = result[i].collider.get_parent()
+					return card_found

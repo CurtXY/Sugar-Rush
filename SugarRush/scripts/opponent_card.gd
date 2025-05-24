@@ -2,6 +2,7 @@ extends Node2D
 class_name OpponentCard
 
 signal damaged
+signal dead
 
 var card_is_in_slot 
 var card_type

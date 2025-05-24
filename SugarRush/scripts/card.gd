@@ -5,7 +5,9 @@ signal hovered
 signal hovered_off
 signal kill
 signal boosted(atk_boost, hp_boost, card_name)
-signal damaged
+signal damaged(by_who)
+signal dead
+#signal attacking
 
 var playable : bool = true
 var is_floating : bool = true
@@ -42,6 +44,8 @@ func _ready():
 	connect("kill", on_kill)
 	connect("boosted", on_boosted)
 	connect("damaged", on_damaged)
+	connect("dead", on_death)
+	#connect("attacking", on_attack)
 	Autoload.battle_manager.connect("end_turn", on_end_turn)
 
 func on_kill():
@@ -54,10 +58,22 @@ func on_boosted(atk_boost, hp_boost, card_name):
 			if ally.card_ability_script.has_method("trigger_perma") and str(ally.name) != card_name:
 				ally.card_ability_script.trigger_perma(Autoload.player_id, Autoload.battle_manager, atk_boost, hp_boost)
 
-func on_damaged():
+func on_damaged(by_who):
 	if card_type == "Unit":
-		if card_ability_script.has_method("trigger_damage"):
-			card_ability_script.trigger_damage(Autoload.player_id, Autoload.battle_manager, self)
+		if by_who != null:
+			if card_ability_script.has_method("trigger_damage_from_attack"):
+				card_ability_script.trigger_damage_from_attack(Autoload.player_id, Autoload.battle_manager, self, by_who)
+		else:
+			if card_ability_script.has_method("trigger_damage"):
+				card_ability_script.trigger_damage(Autoload.player_id, Autoload.battle_manager, self)
+
+func on_attack():
+	pass
+
+func on_death():
+	if card_type == "Unit":
+		if card_ability_script.has_method("trigger_last_breath"):
+			card_ability_script.trigger_last_breath(Autoload.player_id, Autoload.battle_manager)
 
 func on_end_turn():
 	if card_type == "Unit" and self in Autoload.battle_manager.ally_cards_on_field:

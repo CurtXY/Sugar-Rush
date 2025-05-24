@@ -105,9 +105,13 @@ func play_card_here_and_clients_opponent(player_id, card_name, card_slot_name):
 		$"../BattleManager".ally_cards_on_field.append(card)
 		enable_slot_detector(card)
 		if card.card_ability_script:
+			await battle_manager.wait(0.5)
 			if card.card_ability_script.has_method("trigger_summon"):
+				if card.card_ability_script.effect_type == "OppAdj":
+					card.card_ability_script.effect_value = card.opponent_cards_adjacent
+				if card.card_ability_script.effect_type == "Self":
+					card.card_ability_script.effect_value = card
 				card.card_ability_script.trigger_summon(player_id, $"../BattleManager")
-				print("pouvoir invocation")
 		
 	else:
 		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
@@ -138,7 +142,7 @@ func play_spell_here_and_client_opponent(player_id, card_name):
 	else:
 		var opponent = get_parent().get_parent().get_node("OpponentScene")
 		card = opponent.get_node("CardManager/"+card_name)
-		card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+		#card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
 		opponent.get_node("OpponentHand").remove_card_from_hand(card)
 		
 		var tween = get_tree().create_tween()
@@ -244,48 +248,79 @@ func enable_slot_detector(card):
 			i.disabled = true
 
 @rpc("any_peer")
-func card_move(player_id, card_slot_name, card_name):
+func card_move(player_id, card_slot_name, card_name, _ally : bool = true):
 	var card
 	var card_slot
 	
-	if multiplayer.get_unique_id() == player_id:
-		card = get_node(card_name)
-		card_slot = $"../Field/CardSlots".get_node(card_slot_name)
-		card.card_is_in_slot.card_in_slot = false
-		card.card_is_in_slot.card_in_the_slot = null
-		card.move_lefts -= 1
-		var tween = get_tree().create_tween()
-		tween.tween_property(card, "position", card_slot.position, 0.1)
-		card_slot.card_in_slot = true
-		card_slot.card_in_the_slot = card
-		card.card_is_in_slot = card_slot
-		for i in card.adjacent_card_slots:
-			i.modulate = Color.WHITE
-		card.adjacent_card_slots.clear()
-		for ally in battle_manager.ally_cards_on_field:
-			enable_slot_detector(ally)
-			enable_slot_detector(ally)
-		
+	if _ally == true:
+		if multiplayer.get_unique_id() == player_id:
+			card = get_node(card_name)
+			card_slot = $"../Field/CardSlots".get_node(card_slot_name)
+			card.card_is_in_slot.card_in_slot = false
+			card.card_is_in_slot.card_in_the_slot = null
+			card.move_lefts -= 1
+			var tween = get_tree().create_tween()
+			tween.tween_property(card, "position", card_slot.position, 0.1)
+			card_slot.card_in_slot = true
+			card_slot.card_in_the_slot = card
+			card.card_is_in_slot = card_slot
+			for i in card.adjacent_card_slots:
+				i.modulate = Color.WHITE
+			card.adjacent_card_slots.clear()
+			for ally in battle_manager.ally_cards_on_field:
+				enable_slot_detector(ally)
+				enable_slot_detector(ally)
+			
+		else:
+			var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
+			card = opponent_scene_ref.get_node("CardManager/"+card_name)
+			card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
+			card.card_is_in_slot.card_in_slot = false
+			card.card_is_in_slot.card_in_the_slot = null
+			var tween = get_tree().create_tween()
+			tween.tween_property(card, "position", card_slot.position, 0.1)
+			card_slot.card_in_slot = true
+			card_slot.card_in_the_slot = card
+			card.card_is_in_slot = card_slot
 	else:
-		var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
-		card = opponent_scene_ref.get_node("CardManager/"+card_name)
-		print(card_name)
-		card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
-		card.card_is_in_slot.card_in_slot = false
-		card.card_is_in_slot.card_in_the_slot = null
-		var tween = get_tree().create_tween()
-		tween.tween_property(card, "position", card_slot.position, 0.1)
-		card_slot.card_in_slot = true
-		card_slot.card_in_the_slot = card
-		card.card_is_in_slot = card_slot
+#		carte adverse manipulé
+		if multiplayer.get_unique_id() == player_id:
+			var opponent_scene_ref = get_parent().get_parent().get_node("OpponentScene")
+			card = opponent_scene_ref.get_node("CardManager/"+card_name)
+			card_slot = $"../Field/CardSlots".get_node(card_slot_name)
+			card.card_is_in_slot.card_in_slot = false
+			card.card_is_in_slot.card_in_the_slot = null
+			var tween = get_tree().create_tween()
+			tween.tween_property(card, "position", card_slot.position, 0.1)
+			card_slot.card_in_slot = true
+			card_slot.card_in_the_slot = card
+			card.card_is_in_slot = card_slot
+			
+		else:
+			card = get_node(card_name)
+			card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
+			card.card_is_in_slot.card_in_slot = false
+			card.card_is_in_slot.card_in_the_slot = null
+			var tween = get_tree().create_tween()
+			tween.tween_property(card, "position", card_slot.position, 0.1)
+			card_slot.card_in_slot = true
+			card_slot.card_in_the_slot = card
+			card.card_is_in_slot = card_slot
 
 func switch_places(card_1, card_2):
 	var card_slot_1 = card_1.card_is_in_slot
 	var card_slot_2 = card_2.card_is_in_slot
-	card_move(Autoload.player_id, str(card_slot_1.name), str(card_2.name))
-	rpc("card_move", Autoload.player_id, str(card_slot_2.name), str(card_1.name))
-	card_move(Autoload.player_id, str(card_slot_2.name), str(card_1.name))
-	rpc("card_move", Autoload.player_id, str(card_slot_1.name), str(card_2.name))
+	if card_1 in battle_manager.ally_cards_on_field and card_2 in battle_manager.ally_cards_on_field:
+		card_move(Autoload.player_id, str(card_slot_1.name), str(card_2.name))
+		rpc("card_move", Autoload.player_id, str(card_slot_1.name), str(card_2.name))
+		card_move(Autoload.player_id, str(card_slot_2.name), str(card_1.name))
+		rpc("card_move", Autoload.player_id, str(card_slot_2.name), str(card_1.name))
+	if card_1 in battle_manager.ally_cards_on_field and card_2 in battle_manager.opponent_cards_on_field:
+		card_move(Autoload.player_id, str(card_slot_1.name), str(card_2.name), false)
+		rpc("card_move", Autoload.player_id, str(card_slot_1.name), str(card_2.name), false)
+		card_move(Autoload.player_id, str(card_slot_2.name), str(card_1.name))
+		rpc("card_move", Autoload.player_id, str(card_slot_2.name), str(card_1.name))
+
 
 func reverse_card_slot(card_slot):
 	var card_slots = $"../Field/CardSlots".get_children()

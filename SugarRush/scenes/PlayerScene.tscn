@@ -1,13 +1,13 @@
-[gd_scene load_steps=15 format=3 uid="uid://dcjo175d7i4cg"]
+[gd_scene load_steps=16 format=3 uid="uid://dcjo175d7i4cg"]
 
-[ext_resource type="Script" path="res://scripts/card_manager.gd" id="1_0y3ck"]
-[ext_resource type="Script" path="res://scenes/GameSetUp.gd" id="1_fmgx5"]
-[ext_resource type="Script" path="res://scripts/player_hand.gd" id="2_hlmaq"]
-[ext_resource type="Script" path="res://scripts/input_manager.gd" id="3_smucc"]
-[ext_resource type="Script" path="res://scripts/deck.gd" id="4_jsds1"]
+[ext_resource type="Script" uid="uid://cn7uqrff3ou30" path="res://scripts/card_manager.gd" id="1_0y3ck"]
+[ext_resource type="Script" uid="uid://dn1vooh0hx28h" path="res://scenes/GameSetUp.gd" id="1_fmgx5"]
+[ext_resource type="Script" uid="uid://bor04m72264k0" path="res://scripts/player_hand.gd" id="2_hlmaq"]
+[ext_resource type="Script" uid="uid://bswyclm53ikwv" path="res://scripts/input_manager.gd" id="3_smucc"]
+[ext_resource type="Script" uid="uid://0d4dy1ijbves" path="res://scripts/deck.gd" id="4_jsds1"]
 [ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="5_86uww"]
 [ext_resource type="PackedScene" uid="uid://08kklsk7dac6" path="res://scenes/card_slot.tscn" id="6_1l63g"]
-[ext_resource type="Script" path="res://scripts/battle_manager.gd" id="7_tngrj"]
+[ext_resource type="Script" uid="uid://bp51mevpb72hv" path="res://scripts/battle_manager.gd" id="7_tngrj"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5pwst"]
 size = Vector2(64, 96)
@@ -33,6 +33,10 @@ font_size = 128
 font_color = Color(0.177378, 0.600309, 0.296919, 1)
 outline_size = 5
 outline_color = Color(0.0214346, 0.0214346, 0.0214346, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hao31"]
+font_size = 32
+font_color = Color(0.0166709, 0.013625, 0.0123037, 1)
 
 [node name="PlayerScene" type="Node2D"]
 script = ExtResource("1_fmgx5")
@@ -234,6 +238,16 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "YOU WON !"
 label_settings = SubResource("LabelSettings_0rsn1")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Selection" type="Label" parent="CanvasLayer"]
+visible = false
+offset_left = 1103.0
+offset_top = 331.0
+offset_right = 1439.0
+offset_bottom = 495.0
+label_settings = SubResource("LabelSettings_hao31")
 horizontal_alignment = 1
 vertical_alignment = 1
 

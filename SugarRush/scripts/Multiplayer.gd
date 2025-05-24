@@ -2,8 +2,9 @@ extends Node2D
 
 const PORT = 12345
 
-# faudra remplacer par une adresse pour le test
-var SERVER_ADRESS = "192.168.0.1"
+# adress ipv4
+const SERVER_ADRESS = "192.168.0.36"
+#const SERVER_ADRESS = "localhost"
 
 var peer = ENetMultiplayerPeer.new()
 
@@ -24,8 +25,6 @@ func _on_host_button_pressed():
 	add_child(player)
 	
 	
-
-
 func _on_join_button_pressed():
 	Autoload.client_name = $TextEdit.text
 	
@@ -57,4 +56,5 @@ func disable_buttons():
 	$JoinButton.visible = false
 	$JoinButton.disabled = true
 	$TextEdit.visible = false
+	$IPAdress.visible = false
 	
