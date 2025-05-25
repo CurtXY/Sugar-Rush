@@ -1,0 +1,31 @@
+extends Node
+
+var ability_text = "Effet invocation: quand un allié reçoit un bonus de stat, moi aussi.
+CP 2: octroyez -1 / -1 aux ennemies adjacents.
+CB 4.
+"
+var selection = null
+
+var effect_type = "OppAdj"
+var effect_value 
+
+var attack_reduc = 1
+var health_reduc = 1
+
+@rpc("any_peer")
+func trigger_ability(player_id, battle_manager):
+	var card_name_array = []
+	for card in effect_value:
+		card_name_array.append(str(card.name))
+	
+	battle_manager.reduc_adj_opponents(player_id, card_name_array, attack_reduc, health_reduc)
+	battle_manager.rpc("reduc_adj_opponents", player_id, card_name_array, attack_reduc, health_reduc)
+
+
+@rpc("any_peer")
+func trigger_summon(player_id, battle_manager):
+	pass
+
+func trigger_perma(player_id, battle_manager, atk_boost, hp_boost):
+	battle_manager.card_stat_boost(player_id, "Cupcake", atk_boost, hp_boost)
+	battle_manager.rpc("card_stat_boost", player_id, "Cupcake", atk_boost, hp_boost)
