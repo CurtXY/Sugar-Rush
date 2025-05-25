@@ -1,0 +1,73 @@
+[gd_scene load_steps=2 format=3 uid="uid://b76ok6u8a6n40"]
+
+[ext_resource type="PackedScene" uid="uid://08kklsk7dac6" path="res://scenes/card_slot.tscn" id="1_e61x3"]
+
+[node name="Field" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CardSlots" type="Node" parent="."]
+
+[node name="CardSlot" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(650, 600)
+
+[node name="CardSlot2" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(750, 600)
+
+[node name="CardSlot3" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(850, 600)
+
+[node name="CardSlot4" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(950, 600)
+
+[node name="CardSlot5" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(650, 485)
+
+[node name="CardSlot6" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(750, 485)
+
+[node name="CardSlot7" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(850, 485)
+
+[node name="CardSlot8" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(950, 485)
+
+[node name="CardSlot9" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(650, 370)
+
+[node name="CardSlot10" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(750, 370)
+
+[node name="CardSlot11" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(850, 370)
+
+[node name="CardSlot12" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(950, 370)
+
+[node name="CardSlot13" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(650, 255)
+
+[node name="CardSlot14" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(750, 255)
+
+[node name="CardSlot15" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(850, 255)
+
+[node name="CardSlot16" parent="CardSlots" instance=ExtResource("1_e61x3")]
+z_index = -5
+position = Vector2(950, 255)

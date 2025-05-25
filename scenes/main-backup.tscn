@@ -1,0 +1,186 @@
+[gd_scene load_steps=13 format=3 uid="uid://dkhvnkg57s57q"]
+
+[ext_resource type="Script" uid="uid://cn7uqrff3ou30" path="res://scripts/card_manager.gd" id="1_8xqta"]
+[ext_resource type="Script" uid="uid://bor04m72264k0" path="res://scripts/player_hand.gd" id="2_5r7m3"]
+[ext_resource type="Script" uid="uid://dskrhnxjg4s7h" path="res://scripts/opponent_hand.gd" id="3_dbknd"]
+[ext_resource type="Script" uid="uid://bswyclm53ikwv" path="res://scripts/input_manager.gd" id="4_tc8v1"]
+[ext_resource type="Script" uid="uid://0d4dy1ijbves" path="res://scripts/deck.gd" id="5_vrca3"]
+[ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="6_gjk4p"]
+[ext_resource type="PackedScene" uid="uid://08kklsk7dac6" path="res://scenes/card_slot.tscn" id="7_2xc7b"]
+[ext_resource type="Script" uid="uid://dp781qg4nbtld" path="res://scripts/opponent_deck.gd" id="8_s584k"]
+[ext_resource type="Script" uid="uid://bp51mevpb72hv" path="res://scripts/battle_manager.gd" id="9_g0734"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aimea"]
+size = Vector2(64, 96)
+
+[sub_resource type="LabelSettings" id="LabelSettings_4v72n"]
+font_size = 24
+font_color = Color(0.0214346, 0.0214346, 0.0214346, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_kbk47"]
+font_size = 32
+outline_size = 10
+outline_color = Color(0.592157, 0.133333, 0.133333, 1)
+
+[node name="Main" type="Node2D"]
+
+[node name="CardManager" type="Node2D" parent="."]
+script = ExtResource("1_8xqta")
+
+[node name="PlayerHand" type="Node2D" parent="."]
+script = ExtResource("2_5r7m3")
+
+[node name="OpponentHand" type="Node2D" parent="."]
+script = ExtResource("3_dbknd")
+
+[node name="InputManager" type="Node2D" parent="."]
+script = ExtResource("4_tc8v1")
+
+[node name="Deck" type="Node2D" parent="."]
+z_index = -2
+position = Vector2(88, 830)
+script = ExtResource("5_vrca3")
+
+[node name="Sprite2D" type="Sprite2D" parent="Deck"]
+texture = ExtResource("6_gjk4p")
+
+[node name="Area2D" type="Area2D" parent="Deck"]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Deck/Area2D"]
+shape = SubResource("RectangleShape2D_aimea")
+
+[node name="DeckCount" type="Label" parent="Deck"]
+offset_left = -11.0
+offset_top = -17.0
+offset_right = 12.0
+offset_bottom = 17.0
+text = "0"
+label_settings = SubResource("LabelSettings_4v72n")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Field" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Field"]
+
+[node name="CardSlots" type="Node" parent="Field"]
+
+[node name="CardSlot" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(650, 600)
+
+[node name="CardSlot2" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(750, 600)
+
+[node name="CardSlot3" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(850, 600)
+
+[node name="CardSlot4" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(950, 600)
+
+[node name="CardSlot5" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(650, 485)
+
+[node name="CardSlot6" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(750, 485)
+
+[node name="CardSlot7" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(850, 485)
+
+[node name="CardSlot8" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(950, 485)
+
+[node name="CardSlot9" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(650, 370)
+
+[node name="CardSlot10" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(750, 370)
+
+[node name="CardSlot11" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(850, 370)
+
+[node name="CardSlot12" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(950, 370)
+
+[node name="CardSlot13" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(650, 255)
+
+[node name="CardSlot14" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(750, 255)
+
+[node name="CardSlot15" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(850, 255)
+
+[node name="CardSlot16" parent="Field/CardSlots" instance=ExtResource("7_2xc7b")]
+z_index = -5
+position = Vector2(950, 255)
+
+[node name="EndTurnButton" type="Button" parent="."]
+offset_left = 391.0
+offset_top = 420.0
+offset_right = 469.0
+offset_bottom = 451.0
+text = "End Turn"
+
+[node name="OpponentDeck" type="Node2D" parent="."]
+position = Vector2(1300, 90)
+script = ExtResource("8_s584k")
+
+[node name="Sprite2D" type="Sprite2D" parent="OpponentDeck"]
+texture = ExtResource("6_gjk4p")
+
+[node name="DeckCount" type="Label" parent="OpponentDeck"]
+offset_left = -11.0
+offset_top = -17.0
+offset_right = 12.0
+offset_bottom = 17.0
+text = "0"
+label_settings = SubResource("LabelSettings_4v72n")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BattleManager" type="Node" parent="."]
+script = ExtResource("9_g0734")
+
+[node name="BattleTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="SugarCount" type="Label" parent="UI"]
+offset_left = 402.0
+offset_top = 455.0
+offset_right = 462.0
+offset_bottom = 517.0
+text = "0"
+label_settings = SubResource("LabelSettings_kbk47")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OpponentSugarCount" type="Label" parent="UI"]
+offset_left = 404.0
+offset_top = 361.0
+offset_right = 464.0
+offset_bottom = 423.0
+text = "0"
+label_settings = SubResource("LabelSettings_kbk47")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="EndTurnButton" to="BattleManager" method="_on_end_turn_button_pressed"]

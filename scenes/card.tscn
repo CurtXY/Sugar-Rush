@@ -1,0 +1,388 @@
+[gd_scene load_steps=19 format=3 uid="uid://bqfff15n67wy2"]
+
+[ext_resource type="Script" uid="uid://cs5csf0eq828o" path="res://scripts/card.gd" id="1_o1u0l"]
+[ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="2_4a72t"]
+[ext_resource type="Texture2D" uid="uid://d343dap0rayfq" path="res://assets/JiangshiMaid.png" id="3_kwfd1"]
+[ext_resource type="Texture2D" uid="uid://ee8lgwcfs12" path="res://assets/SugarCost.png" id="4_64gx6"]
+[ext_resource type="Texture2D" uid="uid://b02amiwtwqwya" path="res://assets/Attack.png" id="5_3mn3c"]
+[ext_resource type="Texture2D" uid="uid://tv0opkhx0y63" path="res://assets/Health.png" id="6_88t3g"]
+[ext_resource type="Texture2D" uid="uid://k7gaokd34fcl" path="res://assets/Crown.png" id="7_twblx"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_c0wd2"]
+font_size = 13
+font_color = Color(0.00566115, 0.00566115, 0.00566115, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_cuxj7"]
+font_size = 13
+font_color = Color(0.00261779, 0.00261779, 0.00261779, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_woqt5"]
+font_size = 13
+font_color = Color(0.00351917, 0.00351917, 0.00351917, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_lmdah"]
+font_color = Color(0.988235, 0.0470588, 0.0980392, 1)
+outline_size = 3
+outline_color = Color(0.0274091, 0.0274092, 0.0274092, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1ashx"]
+size = Vector2(64, 96)
+
+[sub_resource type="Animation" id="Animation_ytyjy"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sugar:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Attack:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Health:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Image/CardBack:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Image/CardBack:z_index")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Image/CardImage:z_index")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [-1]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Image/CardImage:scale")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("BakeCount:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.0117647)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Ally:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_40fl4"]
+resource_name = "card_flip"
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sugar:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.18, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Attack:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.18, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Health:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.18, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Image/CardBack:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.1, 1), Vector2(1, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Image/CardBack:z_index")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, -1]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Image/CardImage:z_index")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [-1, 0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Image/CardImage:scale")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0.026, 0.026), Vector2(0.003, 0.026), Vector2(0.026, 0.026)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("BakeCount:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0.18, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.0117647), Color(1, 1, 1, 1)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Ally:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0.179616, 0.200143),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_4d0lo"]
+_data = {
+&"RESET": SubResource("Animation_ytyjy"),
+&"card_flip": SubResource("Animation_40fl4")
+}
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l4w7s"]
+size = Vector2(20, 210)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44g8k"]
+size = Vector2(176, 20)
+
+[sub_resource type="LabelSettings" id="LabelSettings_rkjv6"]
+shadow_color = Color(0, 0, 0, 1)
+
+[node name="Card" type="Node2D"]
+position = Vector2(88, 830)
+script = ExtResource("1_o1u0l")
+
+[node name="Ally" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+offset_left = -31.0
+offset_top = -51.0
+offset_right = 31.0
+offset_bottom = -46.0
+color = Color(0.0888798, 0.552626, 0.274053, 1)
+
+[node name="Image" type="Node2D" parent="."]
+
+[node name="CardBack" type="Sprite2D" parent="Image"]
+texture = ExtResource("2_4a72t")
+
+[node name="CardImage" type="Sprite2D" parent="Image"]
+z_index = -1
+texture = ExtResource("3_kwfd1")
+
+[node name="Sugar" type="Node2D" parent="."]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(-26, -42)
+
+[node name="Sprite2D" type="Sprite2D" parent="Sugar"]
+texture = ExtResource("4_64gx6")
+
+[node name="Label" type="Label" parent="Sugar"]
+offset_left = -4.0
+offset_top = -10.0
+offset_right = 5.0
+offset_bottom = 8.0
+text = "0"
+label_settings = SubResource("LabelSettings_c0wd2")
+
+[node name="Attack" type="Node2D" parent="."]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(-26, 42)
+
+[node name="Sprite2D" type="Sprite2D" parent="Attack"]
+texture = ExtResource("5_3mn3c")
+
+[node name="Label" type="Label" parent="Attack"]
+offset_left = -4.0
+offset_top = -9.0
+offset_right = 5.0
+offset_bottom = 9.0
+text = "0"
+label_settings = SubResource("LabelSettings_cuxj7")
+
+[node name="Health" type="Node2D" parent="."]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(26, 42)
+
+[node name="Sprite2D" type="Sprite2D" parent="Health"]
+texture = ExtResource("6_88t3g")
+
+[node name="Label" type="Label" parent="Health"]
+offset_left = -4.0
+offset_top = -9.0
+offset_right = 4.0
+offset_bottom = 9.0
+text = "0"
+label_settings = SubResource("LabelSettings_woqt5")
+
+[node name="BakeCount" type="Node2D" parent="."]
+modulate = Color(1, 1, 1, 0.0117647)
+
+[node name="Label" type="Label" parent="BakeCount"]
+offset_left = 18.0
+offset_top = -54.0
+offset_right = 36.0
+offset_bottom = -31.0
+text = "0"
+label_settings = SubResource("LabelSettings_lmdah")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_1ashx")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_4d0lo")
+}
+
+[node name="SlotDetector" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 11
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SlotDetector"]
+shape = SubResource("RectangleShape2D_l4w7s")
+disabled = true
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="SlotDetector"]
+shape = SubResource("RectangleShape2D_44g8k")
+disabled = true
+
+[node name="Ability" type="Label" parent="."]
+visible = false
+offset_left = 14.0
+offset_top = -104.0
+offset_right = 156.0
+offset_bottom = -49.0
+label_settings = SubResource("LabelSettings_rkjv6")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crown" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -47)
+texture = ExtResource("7_twblx")
+
+[connection signal="mouse_entered" from="Area2D" to="." method="_on_area_2d_mouse_entered"]
+[connection signal="mouse_exited" from="Area2D" to="." method="_on_area_2d_mouse_exited"]
+[connection signal="area_entered" from="SlotDetector" to="." method="_on_slot_detector_area_entered"]
+[connection signal="area_exited" from="SlotDetector" to="." method="_on_slot_detector_area_exited"]

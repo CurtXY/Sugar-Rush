@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://bqkparuttct4p"]
+
+[ext_resource type="Script" uid="uid://dskrhnxjg4s7h" path="res://scripts/opponent_hand.gd" id="2_qrbjq"]
+[ext_resource type="Script" uid="uid://dp781qg4nbtld" path="res://scripts/opponent_deck.gd" id="3_nmfk1"]
+[ext_resource type="Texture2D" uid="uid://vg73qmvhbv6r" path="res://assets/CardBack.png" id="4_qq3wm"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_ph4l6"]
+font_size = 24
+font_color = Color(0.0214346, 0.0214346, 0.0214346, 1)
+
+[node name="OpponentScene" type="Node2D"]
+
+[node name="CardManager" type="Node2D" parent="."]
+
+[node name="OpponentHand" type="Node2D" parent="."]
+script = ExtResource("2_qrbjq")
+
+[node name="OpponentDeck" type="Node2D" parent="."]
+position = Vector2(1300, 90)
+scale = Vector2(1.5, 1.5)
+script = ExtResource("3_nmfk1")
+
+[node name="Sprite2D" type="Sprite2D" parent="OpponentDeck"]
+texture = ExtResource("4_qq3wm")
+
+[node name="DeckCount" type="Label" parent="OpponentDeck"]
+offset_left = -11.0
+offset_top = -17.0
+offset_right = 12.0
+offset_bottom = 17.0
+text = "0"
+label_settings = SubResource("LabelSettings_ph4l6")
+horizontal_alignment = 1
+vertical_alignment = 1
