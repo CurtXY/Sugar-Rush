@@ -26,6 +26,8 @@ func draw_card(card_drawn_name):
 		deck_size -= 1 
 		$DeckCount.text = str(deck_size)
 	#$DeckCount.text = str(opponent_deck.size())
+	Autoload.opponent_deck.erase(card_drawn_name)
+	
 	var card_scene = preload(CARD_SCENE_PATH)
 	var new_card = card_scene.instantiate()
 	var card_image_path = str("res://assets/" + card_drawn_name + ".png")
@@ -35,8 +37,9 @@ func draw_card(card_drawn_name):
 	new_card.sugar_cost = card_database_reference.CARDS[card_drawn_name][2]
 	new_card.get_node("Sugar/Label").text = str(card_database_reference.CARDS[card_drawn_name][2])
 	new_card.card_type = card_database_reference.CARDS[card_drawn_name][3]
-	#if card_database_reference.CARDS[card_drawn_name][4]:
-		#new_card.get_node("Ability").text = card_database_reference.CARDS[card_drawn_name][4]
+	if card_database_reference.CARDS[card_drawn_name][4]:
+		var new_keywords = card_database_reference.CARDS[card_drawn_name][4]
+		new_card.key_words = new_keywords.duplicate()
 	if new_card.card_type == "Unit":
 		new_card.attack = card_database_reference.CARDS[card_drawn_name][0]
 		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
@@ -54,17 +57,10 @@ func draw_card(card_drawn_name):
 		var new_card_ability_script_path = card_database_reference.CARDS[card_drawn_name][5]
 		if new_card_ability_script_path:
 			new_card.card_ability_script = load(new_card_ability_script_path).new()
-	if new_card.card_type == "Leader":
-		new_card.attack = card_database_reference.CARDS[card_drawn_name][0]
-		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
-		new_card.health = card_database_reference.CARDS[card_drawn_name][1]
-		new_card.current_health = new_card.health
-		new_card.get_node("Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
-		new_card.get_node("Crown").visible = true
-		new_card.get_node("Sugar").visible = false
-		new_card.name = "Leader"
 	$"../CardManager".add_child(new_card)
 	if new_card.name != "Leader":
 		new_card.name = card_drawn_name
+#	spécifique à opponent 
+	new_card.get_node("Area2D/CollisionShape2D").disabled = true
 	$"../OpponentHand".add_card_to_hand(new_card, CARD_DRAWN_SPEED)
 	
