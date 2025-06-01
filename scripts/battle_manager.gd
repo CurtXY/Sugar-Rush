@@ -17,7 +17,9 @@ var opponent_sugar : int
 var leader_ability_used : bool = false
 
 var game_start : bool = true
+var starting_slots = []
 var selection :bool = false
+var opponent_turn : bool = false
 
 func _ready():
 	for i in range($"../Field/CardSlots".get_children().size()):
@@ -45,6 +47,8 @@ func _on_end_turn_button_pressed():
 	for card in card_manager.cards_on_field:
 		card.damaged_this_turn = false
 	
+	opponent_turn = true
+	
 	rpc("change_turn")
 
 @rpc("any_peer")
@@ -63,6 +67,8 @@ func update_bake_count(player_id):
 
 @rpc("any_peer")
 func change_turn():
+	opponent_turn = false
+	
 	enable_end_button(true)
 	$"../InputManager".inputs_disabled = false
 	$"../Deck".deck_clicked()
@@ -77,6 +83,11 @@ func change_turn():
 	for card in ally_cards_on_field:
 		card_manager.enable_slot_detector(card)
 		card_manager.enable_slot_detector(card)
+		if card.key_words:
+			for keyword in card.key_words:
+				if keyword == "Régénération":
+					heal_card(player_id, str(card.name), card.health)
+					rpc("heal_card", player_id, str(card.name), card.health)
 
 @rpc("any_peer")
 func boost_card_bake_count(player_id, card_name, bake_boost, ally = true):
@@ -85,26 +96,22 @@ func boost_card_bake_count(player_id, card_name, bake_boost, ally = true):
 	if ally:
 		if multiplayer.get_unique_id() == player_id:
 			card = card_manager.get_node(card_name)
-			print(card.name, card.bake_count)
-			card.bake_count += bake_boost
-			print(card.name, card.bake_count)
+			card.bake_count = max(0, card.bake_count + bake_boost)
 			card.get_node("BakeCount/Label").text = str(card.bake_count)
 			wait(0.5)
 			check_card_bake_count(card)
 		else:
 			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
-			card.bake_count += bake_boost
+			card.bake_count = max(0, card.bake_count + bake_boost)
 			card.get_node("BakeCount/Label").text = str(card.bake_count)
 	else:
 		if multiplayer.get_unique_id() == player_id:
 			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
-			card.bake_count += bake_boost
+			card.bake_count = max(0, card.bake_count + bake_boost)
 			card.get_node("BakeCount/Label").text = str(card.bake_count)
 		else:
 			card = card_manager.get_node(card_name)
-			print(card.name, card.bake_count)
-			card.bake_count += bake_boost
-			print(card.name, card.bake_count)
+			card.bake_count = max(0, card.bake_count + bake_boost)
 			card.get_node("BakeCount/Label").text = str(card.bake_count)
 			wait(0.5)
 			check_card_bake_count(card)
@@ -184,6 +191,11 @@ func get_random_available_slot():
 func inflict_damage(card, damage, attacker = null):
 	
 	if damage != 0:
+		if card.key_words.size() != 0:
+			for keyword in card.key_words:
+				if keyword == "Bouclier":
+					card.key_words.erase(keyword)
+					return
 		card.current_health -= damage
 		card.current_health = max(0, card.current_health)
 		card.damaged_this_turn = true
@@ -218,6 +230,7 @@ func damage_card(player_id, card_name, damage, ally = false):
 func card_attack(player_id, attacking_card_name, attacked_card_name):
 	var attacking_card
 	var attacked_card
+	var already_attacked = false
 	
 	if multiplayer.get_unique_id() == player_id:
 		attacking_card = card_manager.get_node(attacking_card_name)
@@ -227,13 +240,6 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		
 		var last_position = attacking_card.position
 		
-		#attacking_card.emit_signal("attacking")
-		for ally in attacking_card.ally_cards_adjacent:
-			if ally.card_type == "Unit":
-				if ally.has_node("ExtraScript"):
-					if ally.get_node("ExtraScript").has_method("trigger_attack"):
-						ally.get_node("ExtraScript").trigger_attack(player_id, $".", attacking_card, attacked_card)
-	
 		var tween = get_tree().create_tween()
 		tween.tween_property(attacking_card, "position", attacked_card.position, 0.1)
 		await tween.finished
@@ -242,13 +248,48 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		tween2.tween_property(attacking_card, "position", last_position, 0.2)
 		await tween2.finished
 		
-		inflict_damage(attacked_card, attacking_card.attack, attacking_card)
-		inflict_damage(attacking_card, attacked_card.attack)
+		if attacking_card.key_words.size() != 0:
+			for keyword in attacking_card.key_words:
+				if keyword == "Frappe Rapide":
+					inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+					if attacked_card.current_health > 0:
+						inflict_damage(attacking_card, attacked_card.attack)
+				elif keyword == "Berserk":
+					inflict_damage(attacked_card, attacking_card.attack + 1, attacking_card)
+					inflict_damage(attacking_card, attacked_card.attack)
+				elif keyword == "Vol-vie": 
+					inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+					inflict_damage(attacking_card, attacked_card.attack)
+					if attacking_card.current_health > 0:
+						print("vol-vie en cours")
+						heal_card(player_id, attacking_card_name, attacking_card.attack)
+						#rpc("heal_card", player_id, attacking_card_name, attacking_card.attack)
+				elif !already_attacked:
+						already_attacked = true
+						inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+						inflict_damage(attacking_card, attacked_card.attack)
+		else:
+			inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+			inflict_damage(attacking_card, attacked_card.attack)
+		
+		if attacked_card.key_words.size() != 0:
+			for keyword in attacked_card.key_words:
+				if keyword == "Vol-vie":
+					if attacked_card.current_health > 0:
+						print("vol-vie en cours")
+						heal_card(player_id, attacked_card_name, attacked_card.attack, false)
 		
 		if attacking_card.current_health > 0 and attacked_card.current_health <= 0:
 			attacking_card.emit_signal("kill")
-		destroy_card(player_id, str(attacked_card.name), false)
-		destroy_card(player_id, str(attacking_card.name), true)
+		
+		#destroy_card(player_id, str(attacked_card.name), false)
+		#destroy_card(player_id, str(attacking_card.name), true)
+		
+		for ally in attacking_card.ally_cards_adjacent:
+			if ally.card_type == "Unit":
+				if ally.has_node("ExtraScript"):
+					if ally.get_node("ExtraScript").has_method("trigger_attack"):
+						ally.get_node("ExtraScript").trigger_attack(player_id, $".", attacking_card, attacked_card)
 	
 	else:
 		attacking_card = get_parent().get_parent().get_node("OpponentScene/CardManager/"+attacking_card_name)
@@ -264,11 +305,39 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		tween2.tween_property(attacking_card, "position", last_position, 0.2)
 		await tween2.finished
 		
-		inflict_damage(attacked_card, attacking_card.attack, attacking_card)
-		inflict_damage(attacking_card, attacked_card.attack)
+		if attacking_card.key_words.size() != 0:
+			for keyword in attacking_card.key_words:
+				if keyword == "Frappe Rapide":
+					inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+					if attacked_card.current_health > 0:
+						inflict_damage(attacking_card, attacked_card.attack)
+				elif keyword == "Berserk":
+					inflict_damage(attacked_card, attacking_card.attack + 1, attacking_card)
+					inflict_damage(attacking_card, attacked_card.attack)
+				elif keyword == "Vol-vie": 
+					inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+					inflict_damage(attacking_card, attacked_card.attack)
+					if attacking_card.current_health > 0:
+						heal_card(player_id, attacking_card_name, attacking_card.attack)
+						#rpc("heal_card", player_id, attacking_card_name, attacking_card.attack)
+				elif !already_attacked:
+						already_attacked = true
+						inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+						inflict_damage(attacking_card, attacked_card.attack)
+						
+		else:
+			inflict_damage(attacked_card, attacking_card.attack, attacking_card)
+			inflict_damage(attacking_card, attacked_card.attack)
 		
-		destroy_card(player_id, str(attacked_card.name), true)
-		destroy_card(player_id, str(attacking_card.name), false)
+		if attacked_card.key_words.size() != 0:
+			for keyword in attacked_card.key_words:
+				if keyword == "Vol-vie":
+					if attacked_card.current_health > 0:
+						print("vol-vie en cours")
+						heal_card(player_id, attacked_card_name, attacked_card.attack, false)
+		
+		#destroy_card(player_id, str(attacked_card.name), true)
+		#destroy_card(player_id, str(attacking_card.name), false)
 
 # mettre cette fonction dans la fonction d'attaque
 @rpc("any_peer")
@@ -290,7 +359,9 @@ func destroy_card(player_id, card_name, ally: bool):
 			#card = card_manager.get_node(card_name)
 	
 	if card.current_health <= 0 or card.bake_count == card.burnt_bake:
-		card.emit_signal("dead")
+		if card is Card:
+			card.emit_signal("dead")
+			print(card)
 		card.card_is_in_slot.card_in_the_slot = null
 		card.card_is_in_slot.card_in_slot = false
 		card_manager.cards_on_field.erase(card)
@@ -381,12 +452,17 @@ func leader_placement(player_id, slot_name, leader_name):
 	
 
 func highlight_starting_slots(boolean:bool):
-	var slots = [$"../Field/CardSlots/CardSlot", $"../Field/CardSlots/CardSlot2", $"../Field/CardSlots/CardSlot3", $"../Field/CardSlots/CardSlot4", $"../Field/CardSlots/CardSlot5", $"../Field/CardSlots/CardSlot6", $"../Field/CardSlots/CardSlot7", $"../Field/CardSlots/CardSlot8"]
+	starting_slots.clear()
+	for i in range(1, 9):
+		if i == 1:
+			starting_slots.append($"../Field/CardSlots".get_node("CardSlot"))
+		else:
+			starting_slots.append($"../Field/CardSlots".get_node("CardSlot"+str(i)))
 	if boolean == true:
-		for slot in slots:
+		for slot in starting_slots:
 			slot.modulate = Color.ROYAL_BLUE
 	else :
-		for slot in slots:
+		for slot in starting_slots:
 			slot.modulate = Color.WHITE
 
 
@@ -419,6 +495,10 @@ func confirm_leader_placement():
 
 func start_game():
 	$"../InputManager".inputs_disabled = false
+	
+	$"../EndTurnButton".visible = true
+	$"../EndTurnButton".disabled = false
+	
 
 
 func _on_player_scene_client_drew():
@@ -546,18 +626,29 @@ func heal_allies(player_id, heal):
 			opponent.get_node("Health/Label").text = str(opponent.current_health)
 
 @rpc("any_peer")
-func heal_card(player_id, card_name, heal):
+func heal_card(player_id, card_name, heal, ally = true):
 	var card
 	
-	if multiplayer.get_unique_id() == player_id:
-		card = card_manager.get_node(card_name)
-		card.current_health = min(card.current_health + heal, card.health)
-		card.get_node("Health/Label").text = str(card.current_health)
-		print("healed")
+	if ally:
+		if multiplayer.get_unique_id() == player_id:
+			card = card_manager.get_node(card_name)
+			card.current_health = min(card.current_health + heal, card.health)
+			card.get_node("Health/Label").text = str(card.current_health)
+			print("healed")
+		else:
+			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
+			card.current_health = min(card.current_health + heal, card.health)
+			card.get_node("Health/Label").text = str(card.current_health)
 	else:
-		card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
-		card.current_health = min(card.current_health + heal, card.health)
-		card.get_node("Health/Label").text = str(card.current_health)
+		if multiplayer.get_unique_id() == player_id:
+			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
+			card.current_health = min(card.current_health + heal, card.health)
+			card.get_node("Health/Label").text = str(card.current_health)
+		else:
+			card = card_manager.get_node(card_name)
+			card.current_health = min(card.current_health + heal, card.health)
+			card.get_node("Health/Label").text = str(card.current_health)
+			print("healed")
 
 func wait(time):
 	var timer = get_tree().create_timer(time)

@@ -15,8 +15,8 @@ var heal = 1
 
 @rpc("any_peer")
 func trigger_ability(player_id, battle_manager):
-	battle_manager.card_stat_boost(player_id, effect_value, attack_boost, health_boost)
-	battle_manager.rpc("card_stat_boost", player_id, effect_value, attack_boost, health_boost)
+	battle_manager.card_stat_boost(player_id, str(effect_value.name), attack_boost, health_boost)
+	battle_manager.rpc("card_stat_boost", player_id, str(effect_value.name), attack_boost, health_boost)
 
 
 @rpc("any_peer")

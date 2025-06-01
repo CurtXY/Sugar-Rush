@@ -28,17 +28,26 @@ func trigger_ability(player_id, battle_manager):
 			cards_to_highlight.append(opponent)
 	if effect_value in cards_to_highlight:
 		cards_to_highlight.erase(effect_value)
+	if cards_to_highlight.size() == 0:
+		count = 0
 	while count != 0:
+		Autoload.UI_selection.visible = true
+		Autoload.UI_selection.text = Autoload.selection_text_all
 		battle_manager.highlight_cards(cards_to_highlight, true)
 		await battle_manager.card_selection()
 		var card_selected = Autoload.card_select
 		if card_selected.card_type == "Unit" and card_selected in cards_to_highlight:
 			count -= 1
+			Autoload.UI_selection.visible = false
+			Autoload.UI_selection.text = ""
 			card_to_switch = card_selected
 			battle_manager.highlight_cards(cards_to_highlight, false)
 			cards_to_highlight.clear()
 	
-	Autoload.card_manager.switch_places(effect_value, card_to_switch)
+	if card_to_switch:
+		Autoload.card_manager.switch_places(effect_value, card_to_switch)
+		effect_value.move_lefts += 1
+		card_to_switch.move_lefts += 1
 
 @rpc("any_peer")
 func trigger_summon(player_id, battle_manager):

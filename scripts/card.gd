@@ -15,6 +15,7 @@ var is_floating : bool = true
 var dragging : bool = false
 var offset = Vector2.ZERO
 
+var is_dead : bool = false
 var current_health : int 
 var move_lefts : int = 1
 var attack_lefts : int = 1
@@ -25,6 +26,8 @@ var card_is_in_slot
 var is_selected : bool = false
 
 var card_type : String
+var card_name : String
+var key_words : Array 
 var attack
 var sugar_cost
 var health
@@ -51,6 +54,9 @@ func _ready():
 func on_kill():
 	if card_ability_script.has_method("trigger_kill"):
 		card_ability_script.trigger_kill(Autoload.player_id, Autoload.battle_manager)
+	if has_node("ExtraScript"):
+		if get_node("ExtraScript").has_method("trigger_kill"):
+			get_node("ExtraScript").trigger_kill(Autoload.player_id, Autoload.battle_manager)
 
 func on_boosted(atk_boost, hp_boost, card_name):
 	for ally in Autoload.battle_manager.ally_cards_on_field:
@@ -72,8 +78,9 @@ func on_attack():
 
 func on_death():
 	if card_type == "Unit":
-		if card_ability_script.has_method("trigger_last_breath"):
-			card_ability_script.trigger_last_breath(Autoload.player_id, Autoload.battle_manager)
+		if !is_dead:
+			if card_ability_script.has_method("trigger_last_breath"):
+				card_ability_script.trigger_last_breath(Autoload.player_id, Autoload.battle_manager, self)
 
 func on_end_turn():
 	if card_type == "Unit" and self in Autoload.battle_manager.ally_cards_on_field:

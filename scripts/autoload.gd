@@ -19,8 +19,16 @@ var battle_manager
 
 var opponent_scene
 
+var opponent_deck = []
+
 var UI_selection
 
 var input_manager
 
 var card_manager
+
+var selection_text_ally = "Sélectionne une unité alliée"
+
+var selection_text_opponent = "Sélectionne une unité adverse"
+
+var selection_text_all = "Sélectionne une unité sur le terrain"

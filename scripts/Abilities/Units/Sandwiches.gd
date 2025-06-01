@@ -19,23 +19,29 @@ var health_reduc = 0
 func trigger_ability(player_id, battle_manager):
 	var cards_to_apply = []
 	var cards_to_highlight = []
+	var count = 2
 	
 	for opponent in battle_manager.opponent_cards_on_field:
 		if opponent.card_type == "Unit":
 			cards_to_highlight.append(opponent)
-	var count = 2
+	if cards_to_highlight.size() == 0:
+		count = 0
+	elif cards_to_highlight.size() == 1:
+		count = 1
 	while count != 0:
+		Autoload.UI_selection.visible = true
+		Autoload.UI_selection.text = Autoload.selection_text_opponent
 		battle_manager.highlight_cards(cards_to_highlight, true)
 		await battle_manager.card_selection()
 		var card_selected = Autoload.card_select
-		if card_selected.card_type == "Unit" and card_selected in battle_manager.opponent_cards_on_field:
-			count -= 1
-			cards_to_apply.append(card_selected)
-			battle_manager.highlight_cards(cards_to_highlight, false)
-			cards_to_highlight.erase(card_selected)
-			
-		#else:
-			#trigger_ability(player_id, battle_manager)
+		if card_selected:
+			if card_selected.card_type == "Unit" and card_selected in battle_manager.opponent_cards_on_field:
+				count -= 1
+				Autoload.UI_selection.visible = false
+				Autoload.UI_selection.text = ""
+				cards_to_apply.append(card_selected)
+				battle_manager.highlight_cards(cards_to_highlight, false)
+				cards_to_highlight.erase(card_selected)
 	
 	for card in cards_to_apply:
 		battle_manager.card_stat_reduc(player_id, str(card.name), attack_reduc, health_reduc)
@@ -48,5 +54,6 @@ func trigger_summon(player_id, battle_manager):
 @rpc("any_peer")
 func trigger_damage(player_id, battle_manager, card):
 	for ally in card.ally_cards_adjacent:
-		battle_manager.heal_card(player_id, str(ally.name), heal)
-		battle_manager.rpc("heal_card", player_id, str(ally.name), heal)
+		if ally != card:
+			battle_manager.heal_card(player_id, str(ally.name), heal)
+			battle_manager.rpc("heal_card", player_id, str(ally.name), heal)

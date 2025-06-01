@@ -120,6 +120,7 @@ func play_card_here_and_clients_opponent(player_id, card_name, card_slot_name):
 		card = opponent_scene_ref.get_node("CardManager/"+ card_name)
 		card_slot = reverse_card_slot($"../Field/CardSlots".get_node(card_slot_name))
 		opponent_scene_ref.get_node("OpponentHand").remove_card_from_hand(card)
+		card.get_node("Area2D/CollisionShape2D").disabled = false
 		var tween = get_tree().create_tween()
 		tween.tween_property(card, "position", card_slot.position, DEFAULT_CARD_MOVE_SPEED)
 		card.get_node("AnimationPlayer").play("card_flip")
@@ -231,6 +232,18 @@ func select_card(card):
 		if card.move_lefts != 0:
 			for slot in card.adjacent_card_slots:
 				slot.modulate = Color.ROYAL_BLUE
+		if card.attack_lefts != 0:
+			var provocation 
+			for opponent in card.opponent_cards_adjacent:
+				if opponent.key_words and !provocation:
+					for keyword in opponent.key_words:
+						if keyword == "Provocation":
+							battle_manager.highlight_cards([opponent], true)
+							card.opponent_cards_adjacent.clear()
+							card.opponent_cards_adjacent.append(opponent)
+							provocation = true
+						else:
+							battle_manager.highlight_cards(card.opponent_cards_adjacent, true)
 
 	else :
 		card.is_selected = false
@@ -240,6 +253,8 @@ func select_card(card):
 		
 		for i in card.adjacent_card_slots:
 			i.modulate = Color.WHITE
+		
+		battle_manager.highlight_cards(card.opponent_cards_adjacent, false)
 
 func enable_slot_detector(card):
 	var card_detector = card.get_node("SlotDetector").get_children()

@@ -22,15 +22,17 @@ func _input(event):
 		var player_id = multiplayer.get_unique_id()
 		if event.pressed and Autoload.game_state == Autoload.GamePhase.LEADER_PLACEMENT_1:
 			var slot = raycast_at_cursor()
-			if slot:
+			if slot in battle_manager.starting_slots and slot.card_in_slot == false:
 				battle_manager.leader_placement(player_id, str(slot.name), Autoload.leader_name)
 				battle_manager.rpc("leader_placement", player_id, str(slot.name), Autoload.leader_name)
 				
 		elif event.pressed and Autoload.game_state == Autoload.GamePhase.LEADER_PLACEMENT_2:
 			var slot = raycast_at_cursor()
-			if slot:
+			if slot in battle_manager.starting_slots and slot.card_in_slot == false:
 				battle_manager.leader_placement(player_id, str(slot.name), Autoload.leader_name)
 				battle_manager.rpc("leader_placement", player_id, str(slot.name), Autoload.leader_name)
+			else:
+				return
 		elif event.pressed and battle_manager.selection:
 			Autoload.card_select = raycast_for_card_selection()
 			battle_manager.selection = false
@@ -39,10 +41,20 @@ func _input(event):
 			raycast_at_cursor()
 			emit_signal("left_mouse_button_clicked")
 		elif card_selected and event.pressed:
+			#for opponent in card_selected.opponent_cards_adjacent:
+				#if opponent.key_words:
+					#for keyword in opponent.key_words:
+						#if keyword == "Provocation":
+							#battle_manager.highlight_cards([opponent], true)
+							
 			raycast_move_or_attack()
 			#card_manager_reference.select_card(card_selected)
 		else:
 			emit_signal("left_mouse_button_released")
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		var card_for_info = raycast_for_card_selection()
+		if card_for_info:
+			print("CArd info babyyy")
 
 func raycast_at_cursor():
 	if inputs_disabled or battle_manager.selection:
@@ -56,21 +68,25 @@ func raycast_at_cursor():
 	if result.size() > 0:
 			for i in range(result.size()):
 					var result_collision_mask = result[i].collider.collision_mask
-					if result_collision_mask == COLLISION_MASK_CARD:
-						var card_found = result[i].collider.get_parent()
-						#print(card_found)
-						if card_found and card_found in $"../PlayerHand".player_hand:
-							card_manager_reference.start_drag(card_found)
-						if card_found and card_found in card_manager_reference.cards_on_field:
-							card_manager_reference.select_card(card_found)
-					if result_collision_mask == COLLISION_MASK_DECK:
-						if battle_manager.current_sugar >= 2:
-							battle_manager.current_sugar -= 2
-							$"../SugarCount".text = str(battle_manager.current_sugar)
-							deck_reference.deck_clicked()
 					if battle_manager.game_start:
 						if result_collision_mask == COLLISION_MASK_CARD_SLOT :
 							return result[i].collider.get_parent()
+					else:
+						if result_collision_mask == COLLISION_MASK_CARD:
+							var card_found = result[i].collider.get_parent()
+							#print(card_found)
+							if card_found and card_found in $"../PlayerHand".player_hand:
+								card_manager_reference.start_drag(card_found)
+							if card_found and card_found in card_manager_reference.cards_on_field:
+								card_manager_reference.select_card(card_found)
+						if result_collision_mask == COLLISION_MASK_DECK:
+							if battle_manager.current_sugar >= 2:
+								battle_manager.current_sugar -= 2
+								$"../SugarCount".text = str(battle_manager.current_sugar)
+								deck_reference.deck_clicked()
+						if battle_manager.game_start:
+							if result_collision_mask == COLLISION_MASK_CARD_SLOT :
+								return result[i].collider.get_parent()
 					#if result_collision_mask == COLLISION_MASK_DETECTOR:
 						#return
 
@@ -110,8 +126,8 @@ func raycast_move_or_attack():
 					#card_manager_reference.select_card(card_selected)
 					#return
 				if result_item.card_in_slot == true:
-					if card_selected.move_lefts != 0:
-						if result_item.card_in_the_slot != card_selected:
+					if card_selected.move_lefts != 0 and result_item.card_in_the_slot.move_lefts != 0:
+						if result_item.card_in_the_slot != card_selected and result_item.card_in_the_slot in card_selected.ally_cards_adjacent:
 							card_manager_reference.switch_places(result_item.card_in_the_slot, card_selected)
 							card_manager_reference.select_card(card_selected)
 					else:
