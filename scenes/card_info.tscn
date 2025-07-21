@@ -1,0 +1,209 @@
+[gd_scene load_steps=7 format=3 uid="uid://1pr6l2sykxht"]
+
+[ext_resource type="Script" uid="uid://i4ex0k2dp8tr" path="res://scripts/card_info.gd" id="1_6rnxl"]
+[ext_resource type="StyleBox" uid="uid://njcxkfsbtl6v" path="res://assets/card_info_new_style_box_flat.tres" id="2_6rnxl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b52lk"]
+bg_color = Color(0.0196078, 0.0196078, 0.0196078, 0.541176)
+
+[sub_resource type="LabelSettings" id="LabelSettings_b52lk"]
+font_size = 40
+outline_size = 5
+outline_color = Color(0.0338533, 0.0338533, 0.0338533, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_bxju6"]
+font_size = 30
+outline_size = 4
+outline_color = Color(0.0316549, 0.0316549, 0.0316549, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_gv5fn"]
+font_size = 30
+outline_size = 4
+outline_color = Color(0.0316549, 0.0316549, 0.0316549, 1)
+
+[node name="CardInfo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_6rnxl")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_b52lk")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Panel/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+expand_mode = 1
+
+[node name="Labels" type="VBoxContainer" parent="Panel/HBoxContainer"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="CardName" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Name"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardType" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Type"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardSugarCost" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Coût"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardStats" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Attaque / PV"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardKeywords" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Mot-clé"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardBake" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Cuisson parfaite / brûlée"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardAbility" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Pouvoir"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+
+[node name="CardBakeAbility" type="Label" parent="Panel/HBoxContainer/Labels"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Pouvoir Cuisson parfaite"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+
+[node name="Values" type="VBoxContainer" parent="Panel/HBoxContainer"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="CardName" type="Label" parent="Panel/HBoxContainer/Values"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "JiangshiMaid"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardType" type="Label" parent="Panel/HBoxContainer/Values"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Unité"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardSugarCost" type="Label" parent="Panel/HBoxContainer/Values"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "3"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardStats" type="Label" parent="Panel/HBoxContainer/Values"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "3 / 1"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardKeywords" type="Label" parent="Panel/HBoxContainer/Values"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardBake" type="Label" parent="Panel/HBoxContainer/Values"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "2 / 4"
+label_settings = SubResource("LabelSettings_b52lk")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardAbility" type="Label" parent="Panel/HBoxContainer/Values"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Blablablaaaa"
+label_settings = SubResource("LabelSettings_bxju6")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CardBakeAbility" type="Label" parent="Panel/HBoxContainer/Values"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/normal = ExtResource("2_6rnxl")
+text = "Blablabla"
+label_settings = SubResource("LabelSettings_gv5fn")
+horizontal_alignment = 1
+autowrap_mode = 3

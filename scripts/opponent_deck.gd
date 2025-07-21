@@ -30,30 +30,34 @@ func draw_card(card_drawn_name):
 	
 	var card_scene = preload(CARD_SCENE_PATH)
 	var new_card = card_scene.instantiate()
-	var card_image_path = str("res://assets/" + card_drawn_name + ".png")
-	new_card.get_node("Image/CardImage").texture = load(card_image_path)
-	new_card.get_node("Image/CardImage").scale = Vector2(0.026, 0.026)
-	new_card.scale = Vector2(1.5, 1.5)
+	var card_image_path = str("res://assets/Inhand/INHAND_" + card_drawn_name + ".png")
+	new_card.get_node("OnField/Image/CardImage").texture = load(card_image_path)
+	new_card.card_name = card_drawn_name
+	new_card.get_node("OnField/Image/CardImage").scale = Vector2(0.026, 0.026)
+	new_card.get_node("OnField/Image/CardBack").texture = Autoload.opponent_scene.get_node("OpponentDeck/DeckTexture").texture
+	new_card.scale = Vector2(1, 1)
 	new_card.sugar_cost = card_database_reference.CARDS[card_drawn_name][2]
-	new_card.get_node("Sugar/Label").text = str(card_database_reference.CARDS[card_drawn_name][2])
+	#new_card.get_node("Sugar/Label").text = str(card_database_reference.CARDS[card_drawn_name][2])
 	new_card.card_type = card_database_reference.CARDS[card_drawn_name][3]
 	if card_database_reference.CARDS[card_drawn_name][4]:
 		var new_keywords = card_database_reference.CARDS[card_drawn_name][4]
 		new_card.key_words = new_keywords.duplicate()
 	if new_card.card_type == "Unit":
 		new_card.attack = card_database_reference.CARDS[card_drawn_name][0]
-		new_card.get_node("Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
+		new_card.get_node("OnField/Attack/Label").text = str(card_database_reference.CARDS[card_drawn_name][0])
 		new_card.health = card_database_reference.CARDS[card_drawn_name][1]
 		new_card.current_health = new_card.health
-		new_card.get_node("Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
+		new_card.get_node("OnField/Health/Label").text = str(card_database_reference.CARDS[card_drawn_name][1])
 		new_card.perfect_bake = card_database_reference.CARDS[card_drawn_name][6]
 		new_card.burnt_bake = card_database_reference.CARDS[card_drawn_name][7]
 		var new_card_ability_script_path = card_database_reference.CARDS[card_drawn_name][5]
 		if new_card_ability_script_path:
 			new_card.card_ability_script = load(new_card_ability_script_path).new()
 	if new_card.card_type == "Spell":
-		new_card.get_node("Attack").visible = false
-		new_card.get_node("Health").visible = false
+		new_card.get_node("OnField/Attack").visible = false
+		new_card.get_node("OnField/Health").visible = false
+		new_card.get_node("OnField/Keywords").visible = false
+		new_card.get_node("OnField/BakeCount").visible = false
 		var new_card_ability_script_path = card_database_reference.CARDS[card_drawn_name][5]
 		if new_card_ability_script_path:
 			new_card.card_ability_script = load(new_card_ability_script_path).new()

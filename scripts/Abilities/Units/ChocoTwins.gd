@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: quand je tue une pâtisserie, réduisez ma cuisson de 1.
-CP 2: infligez 2 dégâts à une pâtisserie.
-CB 4.
-"
+var ability_text = "Quand je tue une pâtisserie, réduisez mon compteur 'Cuisson' de 1."
+var bake_ability_text = "Infligez 2 dégats à une pâtisserie adverse."
+
 var selection = null
 
 var effect_type = "Self"
@@ -52,7 +51,7 @@ func trigger_kill(player_id, battle_manager):
 	var bake_boost = -1
 	effect_value.bake_count -= 1
 	effect_value.bake_count = max(0, effect_value.bake_count)
-	effect_value.get_node("BakeCount/Label").text = str(effect_value.bake_count)
+	effect_value.get_node("OnField/BakeCount/Label").text = str(effect_value.bake_count)
 	
 	battle_manager.boost_card_bake_count(player_id, str(effect_value.name), bake_boost, true)
 	battle_manager.rpc("boost_card_bake_count", player_id, str(effect_value.name), bake_boost, true)

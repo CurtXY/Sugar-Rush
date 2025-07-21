@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "effet invocation: quand je subis des dégâts infligez 2 dégâts à mon assaillant.
-CP 2: infligez 1 dégâts aux pâtisseries ennemies adjacentes.
-CB 4
-"
+var ability_text = "Quand je subis des dégâts lors d'une attaque, infligez 2 dégâts à mon assaillant."
+var bake_ability_text = "Infligez 1 dégâts aux pâtisseries ennemies adjacentes."
+
 var selection = null
 
 var effect_type = "OppAdj"

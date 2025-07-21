@@ -1,8 +1,8 @@
 extends Node
 
-var ability_text = "Chaleur tournante
--> peut modifier de 1 la cuisson d’un allié ET d’un ennemi
-"
+var ability_text = "Chaleur tournante -> peut modifier de 1 la cuisson d’un allié ET d’un ennemi"
+var bake_ability_text
+
 var selection = null
 
 var effect_type = "Self"

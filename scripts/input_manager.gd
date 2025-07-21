@@ -14,8 +14,11 @@ const COLLISION_MASK_DETECTOR = 11
 @onready var deck_reference = $"../Deck"
 @onready var battle_manager = $"../BattleManager"
 
+var right_button_pressed : bool = false
 var card_selected 
 var inputs_disabled = true
+var card_info_on_screen : bool = false
+var blabla = true
 
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -52,9 +55,27 @@ func _input(event):
 		else:
 			emit_signal("left_mouse_button_released")
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if battle_manager.opponent_turn and blabla:
+			inputs_disabled = false
+			blabla = false
 		var card_for_info = raycast_for_card_selection()
-		if card_for_info:
-			print("CArd info babyyy")
+		if event.pressed and card_info_on_screen:
+			if $"../CanvasLayer".has_node("CardInfo"):
+				$"../CanvasLayer".remove_child($"../CanvasLayer".get_node("CardInfo"))
+				card_info_on_screen = false
+				if battle_manager.opponent_turn:
+					inputs_disabled = true
+				else:
+					inputs_disabled = false
+				Autoload.card_for_info = null
+				blabla = true
+		if event.pressed and card_for_info and !card_info_on_screen:
+			card_info_on_screen = true
+			inputs_disabled = true
+			Autoload.card_for_info = card_for_info
+			var card_info_scene = preload("res://scenes/card_info.tscn")
+			var card_info_node = card_info_scene.instantiate()
+			$"../CanvasLayer".add_child(card_info_node)
 
 func raycast_at_cursor():
 	if inputs_disabled or battle_manager.selection:
@@ -83,6 +104,7 @@ func raycast_at_cursor():
 							if battle_manager.current_sugar >= 2:
 								battle_manager.current_sugar -= 2
 								$"../SugarCount".text = str(battle_manager.current_sugar)
+								battle_manager.sugar_ui_update()
 								deck_reference.deck_clicked()
 						if battle_manager.game_start:
 							if result_collision_mask == COLLISION_MASK_CARD_SLOT :
@@ -176,3 +198,21 @@ func raycast_for_card_selection():
 				elif result_collision_mask == COLLISION_MASK_OPPONENT_CARD:
 					var card_found = result[i].collider.get_parent()
 					return card_found
+				else:
+					if battle_manager.spell_being_played:
+						Autoload.spell_canceled = true
+
+
+func _on_end_turn_button_gui_input(event):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pass
+
+
+func _on_option_button_pressed():
+	var option = load("res://scenes/settings.tscn")
+	var instance = option.instantiate()
+	$"../CanvasLayer".add_child(instance)
+
+
+func _on_help_button_pressed():
+	print("Help")

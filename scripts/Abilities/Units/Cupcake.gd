@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: quand un allié reçoit un bonus de stat, moi aussi.
-CP 2: octroyez -1 / -1 aux ennemies adjacents.
-CB 4.
-"
+var ability_text = "Quand un allié reçoit un bonus de stats, cette carte le reçoit aussi."
+var bake_ability_text = "Octroyez -1 / -1 aux ennemies adjacents."
+
 var selection = null
 
 var effect_type = "OppAdj"

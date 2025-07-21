@@ -1,29 +1,72 @@
-[gd_scene load_steps=4 format=3 uid="uid://chjmv47ie2f2j"]
+[gd_scene load_steps=8 format=3 uid="uid://chjmv47ie2f2j"]
 
 [ext_resource type="Script" uid="uid://e7lwe53hidh6" path="res://scripts/Multiplayer.gd" id="1_k7myx"]
 [ext_resource type="PackedScene" uid="uid://dcjo175d7i4cg" path="res://scenes/PlayerScene.tscn" id="2_d24xa"]
 [ext_resource type="PackedScene" uid="uid://bqkparuttct4p" path="res://scenes/OpponentScene.tscn" id="3_1dxdy"]
+[ext_resource type="Texture2D" uid="uid://cf4apdwxkntuq" path="res://assets/SPLASHART_OFFICIAL.jpg" id="4_jyhfs"]
+[ext_resource type="AudioStream" uid="uid://w4fjg2vwm1dw" path="res://assets/Music/Main menu.wav" id="4_tbgi4"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_tbgi4"]
+font_size = 48
+
+[sub_resource type="LabelSettings" id="LabelSettings_tefeu"]
+font_size = 48
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_k7myx")
 player_scene = ExtResource("2_d24xa")
 opponent_scene = ExtResource("3_1dxdy")
 
+[node name="MainTheme" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_tbgi4")
+bus = &"Background"
+
+[node name="TitleScreen" type="TextureRect" parent="."]
+offset_right = 1920.0
+offset_bottom = 1080.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("4_jyhfs")
+expand_mode = 1
+
 [node name="HostButton" type="Button" parent="."]
-offset_left = 350.0
-offset_top = 231.0
-offset_right = 358.0
-offset_bottom = 239.0
+offset_left = 1113.0
+offset_top = 660.0
+offset_right = 1306.0
+offset_bottom = 781.0
+
+[node name="Label" type="Label" parent="HostButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 text = "Host"
+label_settings = SubResource("LabelSettings_tbgi4")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="JoinButton" type="Button" parent="."]
-offset_left = 530.0
-offset_top = 232.0
-offset_right = 538.0
-offset_bottom = 240.0
+offset_left = 1414.0
+offset_top = 667.0
+offset_right = 1641.0
+offset_bottom = 789.0
+
+[node name="Label" type="Label" parent="JoinButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 text = "Join"
+label_settings = SubResource("LabelSettings_tefeu")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TextEdit" type="TextEdit" parent="."]
+visible = false
 offset_left = 458.0
 offset_top = 319.0
 offset_right = 651.0
@@ -31,6 +74,7 @@ offset_bottom = 345.0
 placeholder_text = "Enter name"
 
 [node name="IPAdress" type="TextEdit" parent="."]
+visible = false
 offset_left = 463.0
 offset_top = 365.0
 offset_right = 656.0

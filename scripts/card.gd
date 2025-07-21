@@ -25,6 +25,7 @@ var starting_position : Vector2
 var card_is_in_slot
 var is_selected : bool = false
 
+
 var card_type : String
 var card_name : String
 var key_words : Array 
@@ -50,6 +51,8 @@ func _ready():
 	connect("dead", on_death)
 	#connect("attacking", on_attack)
 	Autoload.battle_manager.connect("end_turn", on_end_turn)
+
+
 
 func on_kill():
 	if card_ability_script.has_method("trigger_kill"):
@@ -89,15 +92,10 @@ func on_end_turn():
 
 func _on_area_2d_mouse_entered():
 	emit_signal("hovered", self)
-	var timer = get_tree().create_timer(0.5)
-	if timer.timeout:
-		if $Ability.text != null:
-			$Ability.visible = true
 
 
 func _on_area_2d_mouse_exited():
 	emit_signal("hovered_off", self)
-	$Ability.visible = false
 
 
 func _on_slot_detector_area_entered(area):
@@ -133,3 +131,28 @@ func _on_slot_detector_area_exited(area):
 		adjacent_card_slots.erase(area.get_parent())
 	
 	
+
+
+func _on_image_mouse_entered():
+	emit_signal("hovered", self)
+
+
+func _on_image_mouse_exited():
+	emit_signal("hovered_off", self)
+
+
+#func _on_card_image_gui_input(event: InputEvent) -> void:
+	#
+	#print("ooooh my good")
+	#var image_size = $CanvasLayer/Image/CardImage.size
+	#var mouse_pos = get_local_mouse_position()
+	#var diff = (position + image_size) - mouse_pos
+	#
+	#var lerp_val_x: float = remap(mouse_pos.x, 0.0, image_size.x, 0, 1)
+	#var lerp_val_y: float = remap(mouse_pos.y, 0.0, image_size.y, 0, 1)
+	#
+	#var rot_x:float = rad_to_deg(lerp_angle(-30, 30, lerp_val_x))
+	#var rot_y:float = rad_to_deg(lerp_angle(-30, 30, lerp_val_y))
+	#
+	#$CanvasLayer/Image/CardImage.material.set_shader_parameter("y_rot", rot_y)
+	#$CanvasLayer/Image/CardImage.material.set_shader_parameter("x_rot", rot_x)

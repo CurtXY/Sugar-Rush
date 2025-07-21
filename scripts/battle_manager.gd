@@ -1,9 +1,12 @@
 extends Node
 
 signal end_turn
+signal spell_canceled_from_button
 
 @onready var battle_timer = $"../BattleTimer"
 @onready var card_manager = $"../CardManager"
+@onready var sfx = $"../SoundEffects"
+
 var card_database_ref = preload("res://scripts/CardDatabase.gd")
 
 var empty_card_slots = []
@@ -21,6 +24,8 @@ var starting_slots = []
 var selection :bool = false
 var opponent_turn : bool = false
 
+var spell_being_played 
+
 func _ready():
 	for i in range($"../Field/CardSlots".get_children().size()):
 		empty_card_slots.append($"../Field/CardSlots".get_children()[i])
@@ -29,6 +34,9 @@ func _ready():
 
 
 func _on_end_turn_button_pressed():
+	sfx.stream = load("res://assets/Music/SoundEffects/GUI Element 13.wav")
+	sfx.play()
+	
 	for card in card_manager.cards_on_field:
 		card.move_lefts = 1
 		card.attack_lefts = 1
@@ -50,6 +58,16 @@ func _on_end_turn_button_pressed():
 	opponent_turn = true
 	
 	rpc("change_turn")
+	
+	var turn_panel = load("res://scenes/turn_panel.tscn")
+	var instance = turn_panel.instantiate()
+	$"../CanvasLayer".add_child(instance)
+	instance.get_node("Panel/OpponentTurn").visible = true
+	instance.get_node("AnimationPlayer").play("fade")
+	sfx.stream = load("res://assets/Music/SoundEffects/Change Of Turns 4.wav")
+	sfx.play()
+	await wait(3)
+	instance.queue_free()
 
 @rpc("any_peer")
 func update_bake_count(player_id):
@@ -62,16 +80,30 @@ func update_bake_count(player_id):
 	
 	for card in cards:
 		card.bake_count += 1
-		card.get_node("BakeCount/Label").text = str(card.bake_count)
+		card.get_node("OnField/BakeCount/Label").text = str(card.bake_count)
 		
 
 @rpc("any_peer")
 func change_turn():
 	opponent_turn = false
 	
+	var turn_panel = load("res://scenes/turn_panel.tscn")
+	var instance = turn_panel.instantiate()
+	$"../CanvasLayer".add_child(instance)
+	instance.get_node("Panel/YourTurn").visible = true
+	instance.get_node("AnimationPlayer").play("fade")
+	sfx.stream = load("res://assets/Music/SoundEffects/Change Of Turns 4.wav")
+	sfx.play()
+	await wait(3)
+	instance.queue_free()
+	
 	enable_end_button(true)
 	$"../InputManager".inputs_disabled = false
 	$"../Deck".deck_clicked()
+	
+	await wait(1)
+	
+	sugar_ui_update()
 	
 	var player_id = multiplayer.get_unique_id()
 	
@@ -89,6 +121,22 @@ func change_turn():
 					heal_card(player_id, str(card.name), card.health)
 					rpc("heal_card", player_id, str(card.name), card.health)
 
+func sugar_ui_update():
+	$"../SugarCount".text = str(current_sugar)
+	if current_sugar == 0:
+		for mana_orb in $"../CanvasLayer/ManaBar/ManaJauge".get_children():
+			mana_orb.visible= false
+		return
+	for i in $"../CanvasLayer/ManaBar/ManaJauge".get_child_count():
+		if i < current_sugar:
+			if i == 0:
+				$"../CanvasLayer/ManaBar/ManaJauge/ManaOrb".visible = true
+			elif i > 0:
+				$"../CanvasLayer/ManaBar/ManaJauge".get_node("ManaOrb"+str(i+1)).visible = true
+				
+		if i >= current_sugar:
+			$"../CanvasLayer/ManaBar/ManaJauge".get_node("ManaOrb"+str(i+1)).visible = false
+
 @rpc("any_peer")
 func boost_card_bake_count(player_id, card_name, bake_boost, ally = true):
 	var card
@@ -97,22 +145,22 @@ func boost_card_bake_count(player_id, card_name, bake_boost, ally = true):
 		if multiplayer.get_unique_id() == player_id:
 			card = card_manager.get_node(card_name)
 			card.bake_count = max(0, card.bake_count + bake_boost)
-			card.get_node("BakeCount/Label").text = str(card.bake_count)
+			card.get_node("OnField/BakeCount/Label").text = str(card.bake_count)
 			wait(0.5)
 			check_card_bake_count(card)
 		else:
 			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
 			card.bake_count = max(0, card.bake_count + bake_boost)
-			card.get_node("BakeCount/Label").text = str(card.bake_count)
+			card.get_node("OnField/BakeCount/Label").text = str(card.bake_count)
 	else:
 		if multiplayer.get_unique_id() == player_id:
 			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
 			card.bake_count = max(0, card.bake_count + bake_boost)
-			card.get_node("BakeCount/Label").text = str(card.bake_count)
+			card.get_node("OnField/BakeCount/Label").text = str(card.bake_count)
 		else:
 			card = card_manager.get_node(card_name)
 			card.bake_count = max(0, card.bake_count + bake_boost)
-			card.get_node("BakeCount/Label").text = str(card.bake_count)
+			card.get_node("OnField/BakeCount/Label").text = str(card.bake_count)
 			wait(0.5)
 			check_card_bake_count(card)
 	
@@ -169,12 +217,12 @@ func sugar_update():
 
 func enable_end_button(bruh):
 	if bruh == true:
-		$"../EndTurnButton".visible = true
+		#$"../EndTurnButton".visible = true
 		$"../EndTurnButton".disabled = false
 		$"../LeaderAbility".visible = true
 		$"../LeaderAbility".disabled = false
 	else:
-		$"../EndTurnButton".visible = false
+		#$"../EndTurnButton".visible = false
 		$"../EndTurnButton".disabled = true
 		$"../LeaderAbility".visible = false
 		$"../LeaderAbility".disabled = true
@@ -199,7 +247,7 @@ func inflict_damage(card, damage, attacker = null):
 		card.current_health -= damage
 		card.current_health = max(0, card.current_health)
 		card.damaged_this_turn = true
-		card.get_node("Health/Label").text = str(max(0, card.current_health))
+		card.get_node("OnField/Health/Label").text = str(max(0, card.current_health))
 		if card.current_health != 0 :
 			card.emit_signal("damaged", attacker)
 		else:
@@ -243,6 +291,9 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		var tween = get_tree().create_tween()
 		tween.tween_property(attacking_card, "position", attacked_card.position, 0.1)
 		await tween.finished
+		
+		sfx.stream = load("res://assets/Music/SoundEffects/Impact.wav")
+		sfx.play()
 		
 		var tween2 = get_tree().create_tween()
 		tween2.tween_property(attacking_card, "position", last_position, 0.2)
@@ -300,6 +351,9 @@ func card_attack(player_id, attacking_card_name, attacked_card_name):
 		var tween = get_tree().create_tween()
 		tween.tween_property(attacking_card, "position", attacked_card.position, 0.1)
 		await tween.finished
+		
+		sfx.stream = load("res://assets/Music/SoundEffects/Impact.wav")
+		sfx.play()
 		
 		var tween2 = get_tree().create_tween()
 		tween2.tween_property(attacking_card, "position", last_position, 0.2)
@@ -376,7 +430,11 @@ func destroy_card(player_id, card_name, ally: bool):
 			card_manager.enable_slot_detector(ally_card)
 			card_manager.enable_slot_detector(ally_card)
 		
-		wait(1)
+		card.get_node("OnField/Image/CardImage").material = load("res://scenes/destroy_card_shader.tres")
+		card.get_node("AnimationPlayer").play("destroy_card")
+		sfx.stream = load("res://assets/Music/SoundEffects/foom_0.wav")
+		sfx.play()
+		await wait(1.3)
 		
 		card.queue_free()
 
@@ -399,6 +457,8 @@ func leader_placement(player_id, slot_name, leader_name):
 		leader_path = preload("res://scenes/card.tscn")
 		leader = leader_path.instantiate()
 		leader.name = leader_name
+		leader.get_node("CanvasLayer").visible = false
+		leader.get_node("OnField").visible = true
 		card_manager.enable_slot_detector(leader)
 		card_manager.add_child(leader)
 		slot = $"../Field/CardSlots".get_node(slot_name)
@@ -421,22 +481,28 @@ func leader_placement(player_id, slot_name, leader_name):
 		slot = card_manager.reverse_card_slot($"../Field/CardSlots".get_node(slot_name))
 		opponent_cards_on_field.append(leader)
 		
-	var card_image_path = str("res://assets/" + leader_name + ".png")
-	leader.scale = Vector2(1.5, 1.5)
-	leader.get_node("Image/CardImage").texture = load(card_image_path)
+	var card_image_path = str("res://assets/Inhand/INHAND_" + leader_name + ".png")
+	#leader.scale = Vector2(1.8, 1.8)
+	leader.get_node("OnField/Image/CardImage").texture = load(card_image_path)
+	leader.card_name = leader_name
 	leader.card_type = card_database_ref.CARDS[leader_name][3]
 	leader.attack = card_database_ref.CARDS[leader_name][0]
-	leader.get_node("Attack/Label").text = str(card_database_ref.CARDS[leader_name][0])
+	leader.get_node("OnField/Attack/Label").text = str(card_database_ref.CARDS[leader_name][0])
 	leader.health = card_database_ref.CARDS[leader_name][1]
 	leader.current_health = leader.health
 	leader.burnt_bake = 999
 	var leader_card_ability_script = card_database_ref.CARDS[leader_name][5]
 	if leader_card_ability_script:
 		leader.card_ability_script = load(leader_card_ability_script).new()
-	leader.get_node("BakeCount").visible = false
-	leader.get_node("Health/Label").text = str(card_database_ref.CARDS[leader_name][1])
+	if leader.key_words:
+		pass
+	else:
+		leader.get_node("OnField/Keywords").visible = false
+	leader.get_node("OnField/BakeCount").visible = false
+	leader.get_node("OnField/Health/Label").text = str(card_database_ref.CARDS[leader_name][1])
 	leader.get_node("Crown").visible = true
-	leader.get_node("Sugar").visible = false
+	#leader.get_node("OnField/Sugar").visible = false
+	
 	leader.get_node("AnimationPlayer").play("card_flip")
 	
 	
@@ -460,7 +526,7 @@ func highlight_starting_slots(boolean:bool):
 			starting_slots.append($"../Field/CardSlots".get_node("CardSlot"+str(i)))
 	if boolean == true:
 		for slot in starting_slots:
-			slot.modulate = Color.ROYAL_BLUE
+			slot.modulate = Color.SADDLE_BROWN
 	else :
 		for slot in starting_slots:
 			slot.modulate = Color.WHITE
@@ -492,13 +558,19 @@ func confirm_leader_placement():
 			Autoload.game_state = Autoload.GamePhase.GAME
 			if multiplayer.is_server():
 				start_game()
+				rpc("start_game")
 
+@rpc("any_peer")
 func start_game():
-	$"../InputManager".inputs_disabled = false
-	
-	$"../EndTurnButton".visible = true
-	$"../EndTurnButton".disabled = false
-	
+	if multiplayer.is_server():
+		opponent_turn = false
+		$"../InputManager".inputs_disabled = false
+		$"../EndTurnButton".visible = true
+		$"../EndTurnButton".disabled = false
+		sugar_ui_update()
+	else:
+		opponent_turn = true
+
 
 
 func _on_player_scene_client_drew():
@@ -507,7 +579,7 @@ func _on_player_scene_client_drew():
 func highlight_card_slots(slots, yes_or_no):
 	if yes_or_no == true:
 		for slot in slots:
-			slot.modulate = Color.ROYAL_BLUE
+			slot.modulate = Color.SADDLE_BROWN
 	else :
 		for slot in slots:
 			slot.modulate = Color.WHITE
@@ -515,7 +587,7 @@ func highlight_card_slots(slots, yes_or_no):
 func highlight_cards(cards, yes_or_no):
 	if yes_or_no == true:
 		for card in cards:
-			card.modulate = Color.ROYAL_BLUE
+			card.modulate = Color.SADDLE_BROWN
 	else:
 		for card in cards:
 			card.modulate = Color.WHITE
@@ -559,11 +631,11 @@ func card_stat_boost(player_id, card_name, attack_boost, health_boost):
 	
 	if attack_boost > 0:
 		card.attack += attack_boost
-		card.get_node("Attack/Label").text = str(card.attack)
+		card.get_node("OnField/Attack/Label").text = str(card.attack)
 	if health_boost > 0:
 		card.health += health_boost
 		card.current_health += health_boost
-		card.get_node("Health/Label").text = str(card.current_health)
+		card.get_node("OnField/Health/Label").text = str(card.current_health)
 
 @rpc("any_peer")
 func reduc_adj_opponents(player_id, name_array, attack_reduc, health_reduc):
@@ -603,7 +675,8 @@ func card_stat_reduc(player_id, card_name, attack_reduc, health_reduc):
 	
 	if card.card_type == "Unit":
 			card.attack -= attack_reduc
-			card.get_node("Attack/Label").text = str(card.attack)
+			card.get_node("OnField/Attack/Label").text = str(card.attack)
+			card.get_node("OnField/Attack/Label").modulate = Color.DARK_RED
 			card.current_health -= health_reduc
 			if card.current_health <= 0 :
 				if multiplayer.get_unique_id() == player_id:
@@ -611,44 +684,51 @@ func card_stat_reduc(player_id, card_name, attack_reduc, health_reduc):
 				else:
 					destroy_card(player_id, str(card.name), true)
 			else:
-				card.get_node("Health/Label").text = str(card.current_health)
+				card.get_node("OnField/Health/Label").text = str(card.current_health)
+				card.get_node("OnField/Health/Label").modulate = Color.DARK_RED
 
 
 @rpc("any_peer")
 func heal_allies(player_id, heal):
+	sfx.stream = load("res://assets/Music/SoundEffects/Cure2.wav")
+	sfx.play()
 	if multiplayer.get_unique_id() == player_id:
 		for ally in ally_cards_on_field:
 			ally.current_health = min(ally.current_health + heal, ally.health)
-			ally.get_node("Health/Label").text = str(ally.current_health)
+			ally.get_node("OnField/Health/Label").text = str(ally.current_health)
+			if ally.current_health == ally.health:
+				ally.get_node("OnField/Health/Label").modulate = Color.BLACK
 	else:
 		for opponent in opponent_cards_on_field:
 			opponent.health = min(opponent.current_health + heal, opponent.health)
-			opponent.get_node("Health/Label").text = str(opponent.current_health)
+			opponent.get_node("OnField/Health/Label").text = str(opponent.current_health)
 
 @rpc("any_peer")
 func heal_card(player_id, card_name, heal, ally = true):
 	var card
 	
+	sfx.stream = load("res://assets/Music/SoundEffects/Cure2.wav")
+	sfx.play()
 	if ally:
 		if multiplayer.get_unique_id() == player_id:
 			card = card_manager.get_node(card_name)
 			card.current_health = min(card.current_health + heal, card.health)
-			card.get_node("Health/Label").text = str(card.current_health)
-			print("healed")
+			card.get_node("OnField/Health/Label").text = str(card.current_health)
+			#print("healed")
 		else:
 			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
 			card.current_health = min(card.current_health + heal, card.health)
-			card.get_node("Health/Label").text = str(card.current_health)
+			card.get_node("OnField/Health/Label").text = str(card.current_health)
 	else:
 		if multiplayer.get_unique_id() == player_id:
 			card = Autoload.opponent_scene.get_node("CardManager/"+card_name)
 			card.current_health = min(card.current_health + heal, card.health)
-			card.get_node("Health/Label").text = str(card.current_health)
+			card.get_node("OnField/Health/Label").text = str(card.current_health)
 		else:
 			card = card_manager.get_node(card_name)
 			card.current_health = min(card.current_health + heal, card.health)
-			card.get_node("Health/Label").text = str(card.current_health)
-			print("healed")
+			card.get_node("OnField/Health/Label").text = str(card.current_health)
+			#print("healed")
 
 func wait(time):
 	var timer = get_tree().create_timer(time)
@@ -670,4 +750,106 @@ func _on_leader_ability_pressed():
 			current_sugar -= 2
 			$"../SugarCount".text = str(current_sugar)
 			Autoload.leader.card_ability_script.trigger_leader_ability(Autoload.player_id, self)
+
+func card_selection_for_ability(num_of_cards, cards_selection, ally = true):
+	var cards_to_highlight = []
+	var count = num_of_cards
+	var card_to_return
+	
+	for card in cards_selection:
+		if card.card_type == "Unit":
+			cards_to_highlight.append(card)
+	if cards_to_highlight.size() == 0:
+		count = 0
+	while count != 0:
+		Autoload.UI_selection.visible = true
+		if ally:
+			Autoload.UI_selection.text = Autoload.selection_text_ally
+		else:
+			Autoload.UI_selection.text = Autoload.selection_text_opponent
+		highlight_cards(cards_to_highlight, true)
+		await card_selection()
+		print("clicked")
+		var card_selected = Autoload.card_select
+		print("card_selected:", card_selected)
+		if card_selected:
+			if card_selected.card_type == "Unit" and card_selected in cards_selection:
+				count -= 1
+				Autoload.UI_selection.visible = false
+				Autoload.UI_selection.text = ""
+				card_to_return = card_selected
+				highlight_cards(cards_to_highlight, false)
+				return card_selected
+				#cards_to_highlight.clear()
+		elif spell_canceled_from_button and Autoload.spell_canceled:
+			print("canceled from button")
+			Autoload.UI_selection.visible = false
+			Autoload.UI_selection.text = ""
+			highlight_cards(cards_to_highlight, false)
+			card_manager._on_stop_spell_pressed()
+			Autoload.spell_canceled = false
+			break
+		else:
+			# unhighlight les cartes highlighted + faire disparaitre le texte selection
+			print("canceled (from ability_script)")
+			Autoload.UI_selection.visible = false
+			Autoload.UI_selection.text = ""
+			highlight_cards(cards_to_highlight, false)
+			card_manager._on_stop_spell_pressed()
+			Autoload.spell_canceled = false
+			break
+
+@rpc("any_peer")
+func spell_played(player_id, spell_name):
+	var spell_card
+	
+	if multiplayer.get_unique_id() == player_id:
+		spell_card = card_manager.get_node(spell_name)
+		$"../CanvasLayer/StopSpell".visible = false
+		$"../CanvasLayer/StopSpell".disabled = true
+		spell_card.queue_free()
+	else :
+		spell_card = Autoload.opponent_scene.get_node("CardManager/" + spell_name)
+		spell_card.get_node("AnimationPlayer").play("card_flip")
+		Autoload.UI_selection.visible = true
+		Autoload.UI_selection.text = spell_card.card_ability_script.ability_text
+		spell_card.get_node("Area2D/CollisionShape2D").disabled = false
+		await wait(3)
+		spell_card.get_node("Area2D/CollisionShape2D").disabled = true
+		Autoload.UI_selection.visible = false
+		Autoload.UI_selection.text = ""
+		spell_card.queue_free()
+	
+	print("Spell played")
+
+func card_selection_for_CP(num_of_cards, cards_selection, selection_type: String):
+	var cards_to_highlight = []
+	var count = num_of_cards
+	var card_to_return
+	
+	for card in cards_selection:
+		if card.card_type == "Unit":
+			cards_to_highlight.append(card)
+	if cards_to_highlight.size() == 0:
+		count = 0
+	Autoload.UI_selection.visible = true
+	if selection_type == "Ally":
+		Autoload.UI_selection.text += "\n" + Autoload.selection_text_ally
+	elif selection_type == "Opponent":
+		Autoload.UI_selection.text += "\n" + Autoload.selection_text_opponent
+	elif selection_type == "All":
+		Autoload.UI_selection.text += "\n" + Autoload.selection_text_all
+	while count != 0:
+		highlight_cards(cards_to_highlight, true)
+		await card_selection()
 		
+		var card_selected = Autoload.card_select
+		if card_selected:
+			if card_selected.card_type == "Unit" and card_selected in cards_selection:
+				count -= 1
+				Autoload.UI_selection.visible = false
+				Autoload.UI_selection.text = ""
+				card_to_return = card_selected
+				highlight_cards(cards_to_highlight, false)
+				return card_selected
+				#cards_to_highlight.clear()

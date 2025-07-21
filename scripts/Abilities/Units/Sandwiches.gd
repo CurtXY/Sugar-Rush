@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: que je subis des dégâts, rendez 1 pv aux pâtisseries alliées adjacentes.
-CP 2: octroyez -1 / - 0 à 2 pâtisseries ennemies.
-CB 4.
-"
+var ability_text = "Quand je subis des dégâts, rendez 1 pv aux pâtisseries alliées adjacentes."
+var bake_ability_text = "Octroyez -1 / - 0 à 2 pâtisseries ennemies."
+
 var selection = null
 
 var effect_type = "Allies"

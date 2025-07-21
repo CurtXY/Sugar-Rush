@@ -1,0 +1,174 @@
+[gd_scene load_steps=13 format=3 uid="uid://ca8lbaopy8gcl"]
+
+[ext_resource type="Texture2D" uid="uid://1s3xsiut2fav" path="res://assets/CADRE_TEXTE_01.png" id="1_5p8wc"]
+[ext_resource type="Script" uid="uid://cwa8q24sp8kpo" path="res://scripts/settings.gd" id="1_r6d6q"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_r6d6q"]
+texture = ExtResource("1_5p8wc")
+expand_margin_left = 122.0
+expand_margin_top = 137.0
+expand_margin_right = 143.0
+expand_margin_bottom = 121.0
+
+[sub_resource type="Theme" id="Theme_6wm04"]
+Panel/styles/panel = SubResource("StyleBoxTexture_r6d6q")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5p8wc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5p8wc"]
+bg_color = Color(0.582404, 0.477379, 0.412143, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r6d6q"]
+bg_color = Color(0.756863, 0.654902, 0.592157, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6wm04"]
+bg_color = Color(0.992157, 0.917647, 0.843137, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="Theme" id="Theme_f4mfi"]
+Button/font_sizes/font_size = 64
+Button/styles/focus = SubResource("StyleBoxEmpty_5p8wc")
+Button/styles/hover = SubResource("StyleBoxFlat_5p8wc")
+Button/styles/normal = SubResource("StyleBoxFlat_r6d6q")
+Button/styles/pressed = SubResource("StyleBoxFlat_6wm04")
+
+[sub_resource type="LabelSettings" id="LabelSettings_r6d6q"]
+font_size = 48
+outline_size = 6
+outline_color = Color(0.252028, 0.252028, 0.252028, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_6wm04"]
+font_size = 48
+outline_size = 6
+outline_color = Color(0.219501, 0.219501, 0.219501, 1)
+
+[sub_resource type="Theme" id="Theme_es4n0"]
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_r6d6q")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -275.0
+offset_top = -194.0
+offset_right = 265.0
+offset_bottom = 196.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_6wm04")
+
+[node name="Quit" type="Button" parent="Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 12.0
+offset_top = 65.0
+offset_right = 203.0
+offset_bottom = 143.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_f4mfi")
+text = "Quit"
+
+[node name="MusicLabel" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -83.0
+offset_top = -157.0
+offset_right = 85.0
+offset_bottom = -101.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Music"
+label_settings = SubResource("LabelSettings_r6d6q")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Music" type="HSlider" parent="Panel"]
+modulate = Color(0.772549, 0.678431, 0.619608, 1)
+layout_mode = 0
+offset_left = 67.0
+offset_top = 97.0
+offset_right = 467.0
+offset_bottom = 113.0
+min_value = -30.0
+max_value = 0.0
+
+[node name="SFXLabel" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = -85.0
+offset_right = 61.0
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "SFX"
+label_settings = SubResource("LabelSettings_6wm04")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SFX" type="HSlider" parent="Panel"]
+modulate = Color(0.788235, 0.701961, 0.647059, 1)
+layout_mode = 0
+offset_left = 67.0
+offset_top = 177.0
+offset_right = 467.0
+offset_bottom = 193.0
+theme = SubResource("Theme_es4n0")
+min_value = -30.0
+max_value = 0.0
+
+[node name="Resume" type="Button" parent="Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -233.0
+offset_top = 69.0
+offset_right = -9.0
+offset_bottom = 147.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_f4mfi")
+text = "Resume"
+
+[connection signal="pressed" from="Panel/Quit" to="." method="_on_quit_pressed"]
+[connection signal="value_changed" from="Panel/Music" to="." method="_on_music_value_changed"]
+[connection signal="value_changed" from="Panel/SFX" to="." method="_on_sfx_value_changed"]
+[connection signal="pressed" from="Panel/Resume" to="." method="_on_resume_pressed"]

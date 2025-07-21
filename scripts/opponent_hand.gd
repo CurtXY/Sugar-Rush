@@ -2,8 +2,8 @@ extends Node2D
 
 
 const DEFAULT_CARD_MOVE_SPEED = 0.2
-const CARD_WIDTH = 100
-const HAND_Y_POSITION = 50
+const CARD_WIDTH = 130
+const HAND_Y_POSITION = 0
 
 var opponent_hand = []
 var center_screen_x

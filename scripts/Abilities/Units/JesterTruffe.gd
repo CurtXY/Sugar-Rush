@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "effet invocation: gagne +1 /+1 pour chaque pâtisserie adversaire sur le terrain.
-CP 2: échangez la position de cette carte avec 1 pâtisserie ennemie ou alliée.
-CB 4
-"
+var ability_text = "Lors de l'invocation, cette carte gagne +1 /+1 pour chaque pâtisserie adversaire sur le terrain."
+var bake_ability_text = "Echangez la position de cette carte avec 1 pâtisserie ennemie ou alliée."
+
 var selection = null
 
 var effect_type = "Self"

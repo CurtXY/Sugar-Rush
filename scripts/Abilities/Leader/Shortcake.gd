@@ -1,8 +1,8 @@
 extends Node
 
-var ability_text = "octroie coeur fondant à une unité ennemie
--> quand elle meurt, les unités alliés récupèrent 2 pv.
-"
+var ability_text = "octroie coeur fondant à une unité ennemie -> quand elle meurt, les unités alliés récupèrent 2 pv."
+var bake_ability_text
+
 var selection = null
 
 var effect_type = "Self"

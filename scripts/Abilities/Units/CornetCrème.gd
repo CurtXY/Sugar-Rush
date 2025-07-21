@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: quand je tue une unité, octroyez +1 / +0 à toutes les pâtisseries alliées.
-CP 2: quand je tue une unité, soignez tous les alliés blessés de 1.
-CB 5.
-"
+var ability_text = "Quand je tue une unité, octroyez +1 / +0 à toutes les pâtisseries alliées."
+var bake_ability_text = "Quand je tue une unité adverse, soignez tous les alliés blessés de 1."
+
 var selection = null
 
 var effect_type = "Allies"

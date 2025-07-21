@@ -6,6 +6,7 @@ signal dead
 
 var im_an_opps
 var card_is_in_slot 
+var card_name
 var card_type
 var starting_position
 var key_words : Array

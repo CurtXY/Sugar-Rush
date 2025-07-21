@@ -11,7 +11,11 @@ var leader
 
 var leader_name
 
+var opponent_leader_name
+
 var card_select
+
+var card_for_info
 
 var player_id 
 
@@ -32,3 +36,5 @@ var selection_text_ally = "Sélectionne une unité alliée"
 var selection_text_opponent = "Sélectionne une unité adverse"
 
 var selection_text_all = "Sélectionne une unité sur le terrain"
+
+var spell_canceled : bool = false

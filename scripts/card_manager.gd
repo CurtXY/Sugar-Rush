@@ -2,6 +2,7 @@ extends Node2D
 
 const COLLISION_MASK_CARD = 1
 const COLLISION_MASK_CARD_SLOT = 2
+const COLLISION_MASK_FIELD = 32
 const DEFAULT_CARD_MOVE_SPEED = 0.2
 
 var is_hovering_on_card : bool
@@ -12,6 +13,7 @@ var cards_on_field = []
 
 @onready var player_hand_reference = $"../PlayerHand"
 @onready var battle_manager = $"../BattleManager"
+@onready var sfx = $"../SoundEffects"
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -38,55 +40,37 @@ func start_drag(card):
 		return
 	if $"../InputManager".card_selected:
 		return
-	card.get_node("Ability").visible = false
 	card_being_dragged = card
-	#card.scale = Vector2(1, 1)
+	card_being_dragged.scale = Vector2(0.8, 0.8)
 	if card.card_type == "Unit":
 		$"../BattleManager".highlight_card_slots(Autoload.leader.adjacent_card_slots, true)
 
 func finish_drag():
 	$"../BattleManager".highlight_card_slots(Autoload.leader.adjacent_card_slots, false)
-	card_being_dragged.scale = Vector2(1.5, 1.5)
 	var player_id = multiplayer.get_unique_id()
 	var card_slot_found = raycast_check_for_card_slot()
-	if card_slot_found and not card_slot_found.card_in_slot:
-		if card_being_dragged.card_type == "Unit" and card_slot_found in Autoload.leader.adjacent_card_slots:
-			if card_being_dragged.get_node("Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
+	var field_found = raycast_check_for_field()
+	if card_being_dragged.card_type == "Unit":
+		if card_slot_found and not card_slot_found.card_in_slot:
+			if card_being_dragged.card_type == "Unit" and card_slot_found in Autoload.leader.adjacent_card_slots:
+				if card_being_dragged.get_node("CanvasLayer/Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
+					card_being_dragged.scale = Vector2(1, 1)
+					play_card_here_and_clients_opponent(player_id, str(card_being_dragged.name), str(card_slot_found.name))
+					rpc("play_card_here_and_clients_opponent", player_id, str(card_being_dragged.name), str(card_slot_found.name))
 				
-				play_card_here_and_clients_opponent(player_id, str(card_being_dragged.name), str(card_slot_found.name))
-				rpc("play_card_here_and_clients_opponent", player_id, str(card_being_dragged.name), str(card_slot_found.name))
-				
-				#$"../SugarCount".text = str($"../SugarCount".text.to_int() - card_being_dragged.get_node("Sugar/Label").text.to_int())
-				#card_being_dragged.card_is_in_slot = card_slot_found
-				#card_being_dragged.z_index = -1
-				#is_hovering_on_card = false
-				#player_hand_reference.remove_card_from_hand(card_being_dragged)
-				#card_being_dragged.position = card_slot_found.position
-				#cards_on_field.append(card_being_dragged)
-				#card_being_dragged.get_node("Area2D/CollisionShape2D").disabled = true
-				#card_slot_found.card_in_slot = true
-				#card_slot_found.card_in_the_slot = card_being_dragged
-				#enable_slot_detector(card_being_dragged)
-			
-			else:
-				player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
+				else:
+					player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
 		else:
 			player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
-		if card_being_dragged.card_type == "Spell":
-			if card_being_dragged.get_node("Sugar/Label").text.to_int() <= $"../SugarCount".text.to_int():
+	if card_being_dragged.card_type == "Spell":
+		if field_found:
+			if card_being_dragged.sugar_cost <= $"../SugarCount".text.to_int():
 				
 				play_spell_here_and_client_opponent(player_id, str(card_being_dragged.name))
 				rpc("play_spell_here_and_client_opponent", player_id, str(card_being_dragged.name))
-			
-				#$"../SugarCount".text = str($"../SugarCount".text.to_int() - card_being_dragged.get_node("Sugar/Label").text.to_int())
-				#card_being_dragged.card_ability_script.trigger_ability(player_id, $"../BattleManager")
-				#card_being_dragged.card_ability_script.trigger_ability.rpc(player_id, $"../BattleManager")
-				#player_hand_reference.remove_card_from_hand(card_being_dragged)
-				#$"../BattleManager".battle_timer.start()
-				#await $"../BattleManager".battle_timer.timeout
-				#card_being_dragged.queue_free()
-	else:
-		player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
+		else:
+			player_hand_reference.add_card_to_hand(card_being_dragged, DEFAULT_CARD_MOVE_SPEED)
+	
 	card_being_dragged = null
 
 @rpc("any_peer")
@@ -97,15 +81,19 @@ func play_card_here_and_clients_opponent(player_id, card_name, card_slot_name):
 	if multiplayer.get_unique_id() == player_id:
 		card = get_node(card_name)
 		card_slot = $"../Field/CardSlots".get_node(card_slot_name)
+		card.get_node("CanvasLayer").visible = false
+		card.get_node("OnField").visible = true
 		if card.card_type != "Leader":
-			$"../SugarCount".text = str($"../SugarCount".text.to_int() - card.get_node("Sugar/Label").text.to_int())
+			battle_manager.current_sugar = max(0, battle_manager.current_sugar - card.sugar_cost)
+			$"../SugarCount".text = str(battle_manager.current_sugar)
+			battle_manager.sugar_ui_update()
 		player_hand_reference.remove_card_from_hand(card)
 		card.position = card_slot.position
 		is_hovering_on_card = false
 		$"../BattleManager".ally_cards_on_field.append(card)
 		enable_slot_detector(card)
 		if card.card_ability_script:
-			await battle_manager.wait(0.5)
+			await battle_manager.wait(0.2)
 			if card.card_ability_script.has_method("trigger_summon"):
 				if card.card_ability_script.effect_type == "OppAdj":
 					card.card_ability_script.effect_value = card.opponent_cards_adjacent
@@ -126,6 +114,18 @@ func play_card_here_and_clients_opponent(player_id, card_name, card_slot_name):
 		card.get_node("AnimationPlayer").play("card_flip")
 		$"../BattleManager".opponent_cards_on_field.append(card)
 	
+	card.get_node("OnField/Attack/Label").text = str(card.attack)
+	card.get_node("OnField/Health/Label").text = str(card.health)
+	card.get_node("OnField/Image/CardBack").visible = false
+	sfx.stream = load("res://assets/Music/SoundEffects/Place Card Special 4.wav")
+	sfx.play()
+	
+	if card.key_words.size() != 0:
+		for keyword in card.key_words:
+			card.get_node("OnField/Keywords/PanelContainer/HBoxContainer/TextureRect").texture = load("res://assets/MOTS-CLES_"+keyword+".png")
+	else:
+		card.get_node("OnField/Keywords").visible = false
+	card.scale = Vector2(1, 1)
 	card.card_is_in_slot = card_slot
 	card.z_index = -1
 	card_slot.card_in_slot = true
@@ -138,18 +138,19 @@ func play_spell_here_and_client_opponent(player_id, card_name):
 	if player_id == multiplayer.get_unique_id():
 		card = get_node(card_name)
 		
-		$"../SugarCount".text = str($"../SugarCount".text.to_int() - card.get_node("Sugar/Label").text.to_int())
-		card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+		battle_manager.current_sugar = max(0, battle_manager.current_sugar - card.sugar_cost)
+		$"../SugarCount".text = str(battle_manager.current_sugar)
+		battle_manager.sugar_ui_update()
 		player_hand_reference.remove_card_from_hand(card_being_dragged)
-		card.queue_free()
-	else:
-		var opponent = get_parent().get_parent().get_node("OpponentScene")
-		card = opponent.get_node("CardManager/"+card_name)
-		#card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
-		opponent.get_node("OpponentHand").remove_card_from_hand(card)
+		
+		#card.disconnect("hovered", on_hovered_over_card)
+		#card.disconnect("hovered_off", on_hovered_off_card)
+		
+		battle_manager.spell_being_played = card
 		
 		var tween = get_tree().create_tween()
-		tween.tween_property(card, "position", screen_size/2, 0.5)
+		var tween_position = Vector2(1432, 520)
+		tween.tween_property(card, "position", tween_position, 0.5)
 		card.get_node("AnimationPlayer").play("card_flip")
 		await tween.finished
 		
@@ -157,7 +158,31 @@ func play_spell_here_and_client_opponent(player_id, card_name):
 		tween2.tween_property(card, "scale", Vector2(1.5, 1.5), 0.3)
 		await tween2.finished
 		
-		card.queue_free()
+		card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+		
+		$"../CanvasLayer/StopSpell".visible = true
+		$"../CanvasLayer/StopSpell".disabled = false
+		
+	
+	else:
+		var opponent = get_parent().get_parent().get_node("OpponentScene")
+		card = opponent.get_node("CardManager/"+card_name)
+		#card.card_ability_script.trigger_ability(player_id, $"../BattleManager")
+		opponent.get_node("OpponentHand").remove_card_from_hand(card)
+		
+		var tween = get_tree().create_tween()
+		var tween_position = Vector2(1432, 520)
+		tween.tween_property(card, "position", tween_position, 0.5)
+		#card.get_node("AnimationPlayer").play("card_flip")
+		await tween.finished
+		
+		var tween2 = get_tree().create_tween()
+		tween2.tween_property(card, "scale", Vector2(1.5, 1.5), 0.3)
+		await tween2.finished
+		
+		#card.get_node("Area2D/CollisionShape2D").disabled = false
+	
+
 
 func raycast_check_for_cards():
 	var space_state = get_world_2d().direct_space_state
@@ -180,6 +205,19 @@ func raycast_check_for_card_slot():
 	if result.size() > 0:
 		return result[0].collider.get_parent()
 	return null
+
+func raycast_check_for_field():
+	var space_state = get_world_2d().direct_space_state
+	var parameters = PhysicsPointQueryParameters2D.new()
+	parameters.position = get_global_mouse_position()
+	parameters.collide_with_areas = true
+	parameters.collision_mask = COLLISION_MASK_FIELD
+	var result = space_state.intersect_point(parameters)
+	if result.size() > 0:
+		for i in range(result.size()):
+			var result_collision_mask = result[i].collider.collision_mask
+			if result_collision_mask == COLLISION_MASK_FIELD:
+				return result[i].collider.get_parent()
 
 func get_card_with_highest_z_index(cards):
 	var highest_z_card = cards[0].collider.get_parent()
@@ -216,24 +254,26 @@ func highlight_card(card, hovered):
 		card.scale = Vector2(2, 2)
 		card.z_index = 2
 	else:
-		card.scale = Vector2(1.5, 1.5)
+		card.scale = Vector2(1, 1)
 		card.z_index = 1
 
 func select_card(card):
 	#print(card)
 	if !card.is_selected:
+		sfx.stream = load("res://assets/Music/SoundEffects/Card Select 3.wav")
+		sfx.play()
 		card.is_selected = true
 		$"../InputManager".card_selected = card
 		card.modulate = Color.CRIMSON
-		card.scale = Vector2(1.75, 1.75)
+		card.scale = Vector2(1.25, 1.25)
 
 		#Highlights adjacents card slots ; card slots available for movement
 		
 		if card.move_lefts != 0:
 			for slot in card.adjacent_card_slots:
-				slot.modulate = Color.ROYAL_BLUE
+				slot.modulate = Color.SADDLE_BROWN
 		if card.attack_lefts != 0:
-			var provocation 
+			var provocation = false
 			for opponent in card.opponent_cards_adjacent:
 				if opponent.key_words and !provocation:
 					for keyword in opponent.key_words:
@@ -244,12 +284,14 @@ func select_card(card):
 							provocation = true
 						else:
 							battle_manager.highlight_cards(card.opponent_cards_adjacent, true)
+				else:
+					battle_manager.highlight_cards(card.opponent_cards_adjacent, true)
 
 	else :
 		card.is_selected = false
 		$"../InputManager".card_selected = null
 		card.modulate = Color.WHITE
-		card.scale = Vector2(1.5, 1.5)
+		card.scale = Vector2(1, 1)
 		
 		for i in card.adjacent_card_slots:
 			i.modulate = Color.WHITE
@@ -278,6 +320,8 @@ func card_move(player_id, card_slot_name, card_name, _ally : bool = true):
 			card.move_lefts -= 1
 			var tween = get_tree().create_tween()
 			tween.tween_property(card, "position", card_slot.position, 0.1)
+			sfx.stream = load("res://assets/Music/SoundEffects/Misc Card Movement 1.wav")
+			sfx.play()
 			card_slot.card_in_slot = true
 			card_slot.card_in_the_slot = card
 			card.card_is_in_slot = card_slot
@@ -296,6 +340,8 @@ func card_move(player_id, card_slot_name, card_name, _ally : bool = true):
 			card.card_is_in_slot.card_in_the_slot = null
 			var tween = get_tree().create_tween()
 			tween.tween_property(card, "position", card_slot.position, 0.1)
+			sfx.stream = load("res://assets/Music/SoundEffects/Misc Card Movement 1.wav")
+			sfx.play()
 			card_slot.card_in_slot = true
 			card_slot.card_in_the_slot = card
 			card.card_is_in_slot = card_slot
@@ -309,6 +355,8 @@ func card_move(player_id, card_slot_name, card_name, _ally : bool = true):
 			card.card_is_in_slot.card_in_the_slot = null
 			var tween = get_tree().create_tween()
 			tween.tween_property(card, "position", card_slot.position, 0.1)
+			sfx.stream = load("res://assets/Music/SoundEffects/Misc Card Movement 1.wav")
+			sfx.play()
 			card_slot.card_in_slot = true
 			card_slot.card_in_the_slot = card
 			card.card_is_in_slot = card_slot
@@ -320,6 +368,8 @@ func card_move(player_id, card_slot_name, card_name, _ally : bool = true):
 			card.card_is_in_slot.card_in_the_slot = null
 			var tween = get_tree().create_tween()
 			tween.tween_property(card, "position", card_slot.position, 0.1)
+			sfx.stream = load("res://assets/Music/SoundEffects/Misc Card Movement 1.wav")
+			sfx.play()
 			card_slot.card_in_slot = true
 			card_slot.card_in_the_slot = card
 			card.card_is_in_slot = card_slot
@@ -345,3 +395,40 @@ func reverse_card_slot(card_slot):
 	for i in range(card_slots.size()):
 		if card_slot_id == i:
 			return card_slots[15-i]
+
+
+func _on_stop_spell_pressed():
+	battle_manager.emit_signal("spell_canceled_from_button")
+	print("why are we here...just to suffer")
+	Autoload.spell_canceled = true
+	$"../CanvasLayer/StopSpell".visible = false
+	$"../CanvasLayer/StopSpell".disabled = true
+	Autoload.UI_selection.visible = false
+	Autoload.UI_selection.text = ""
+	battle_manager.highlight_cards(cards_on_field, false)
+	spell_back_in_hand(Autoload.player_id, str(battle_manager.spell_being_played.name))
+	rpc("spell_back_in_hand", Autoload.player_id, str(battle_manager.spell_being_played.name))
+	battle_manager.spell_being_played = null
+	
+@rpc("any_peer")
+func spell_back_in_hand(player_id, spell_name):
+	var spell_card
+	
+	if  multiplayer.get_unique_id() == player_id:
+		spell_card = get_node(spell_name)
+		player_hand_reference.add_card_to_hand(spell_card, DEFAULT_CARD_MOVE_SPEED)
+		battle_manager.current_sugar += spell_card.sugar_cost
+		battle_manager.sugar_ui_update()
+		spell_card.scale = Vector2(1, 1)
+		Autoload.spell_canceled = false
+	else:
+		spell_card = Autoload.opponent_scene.get_node("CardManager/"+spell_name)
+		Autoload.opponent_scene.get_node("OpponentHand").add_card_to_hand(spell_card, DEFAULT_CARD_MOVE_SPEED)
+
+
+func _on_draw_pressed():
+	if battle_manager.current_sugar >= 2:
+		battle_manager.current_sugar -= 2
+		$"../SugarCount".text = str(battle_manager.current_sugar)
+		$"../Deck".deck_clicked()
+		battle_manager.sugar_ui_update()

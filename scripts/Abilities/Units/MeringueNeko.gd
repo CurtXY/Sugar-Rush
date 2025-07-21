@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: une patisserie allié (moi y compris) gagne +1 mvt ce tour
-CP 2 : octroyez +2 / +1 aux alliés adjacents.
-CB 4.
-"
+var ability_text = "Lors de l'invocation, une patisserie allié (moi y compris) gagne un déplacement supplémentaire ce tour."
+var bake_ability_text = "Octroyez +2 / +1 aux alliés adjacents."
+
 var selection = null
 
 var effect_type = "AllAdj"
@@ -40,13 +39,14 @@ func trigger_summon(player_id, battle_manager):
 		battle_manager.highlight_cards(cards_to_highlight, true)
 		await battle_manager.card_selection()
 		var card_selected = Autoload.card_select
-		if card_selected.card_type == "Unit" and card_selected in battle_manager.ally_cards_on_field:
-			count -= 1
-			Autoload.UI_selection.visible = false
-			Autoload.UI_selection.text = ""
-			ally_card = card_selected
-			battle_manager.highlight_cards(cards_to_highlight, false)
-			cards_to_highlight.clear()
+		if card_selected:
+			if card_selected.card_type == "Unit" and card_selected in battle_manager.ally_cards_on_field:
+				count -= 1
+				Autoload.UI_selection.visible = false
+				Autoload.UI_selection.text = ""
+				ally_card = card_selected
+				battle_manager.highlight_cards(cards_to_highlight, false)
+				cards_to_highlight.clear()
 	
 	if ally_card:
 		ally_card.move_lefts += move_boost

@@ -1,9 +1,9 @@
 extends Node2D
 
 
-const DEFAULT_CARD_MOVE_SPEED = 0.2
-const CARD_WIDTH = 100
-const HAND_Y_POSITION = 830
+const DEFAULT_CARD_MOVE_SPEED = 0.5
+const CARD_WIDTH = 160
+const HAND_Y_POSITION = 1040
 
 var player_hand = []
 var center_screen_x
@@ -25,6 +25,7 @@ func add_card_to_hand(card, speed):
 		update_hand_positions(speed)
 	else: 
 		animate_card_to_position(card, card.starting_position, DEFAULT_CARD_MOVE_SPEED)
+		card.scale = Vector2(2, 2)
 
 func update_hand_positions(speed):
 	for i in range(player_hand.size()):

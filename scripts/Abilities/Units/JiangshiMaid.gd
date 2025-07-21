@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: inflige 1 dégâts aux pâtisseries ennemies adjacentes.
-CP 2: last breath inflige 2 dégâts à 1 cible ennemie.
-CB 3
-"
+var ability_text = "Lors de l'invocation, infligez 1 dégâts aux pâtisseries ennemies adjacentes."
+var bake_ability_text = "Cette carte reçoit 'Dernier souffle : inflige 2 dégâts à 1 cible ennemie.'."
+
 var selection = "ally"
 
 var effect_type = "OppAdj"
@@ -52,13 +51,14 @@ func trigger_last_breath(player_id, battle_manager, owner_card):
 				await battle_manager.card_selection()
 				Autoload.input_manager.inputs_disabled = true
 				var card_selected = Autoload.card_select
-				if card_selected.card_type == "Unit" and card_selected in battle_manager.opponent_cards_on_field:
-					count -= 1
-					Autoload.UI_selection.visible = false
-					Autoload.UI_selection.text = ""
-					opponent_card = card_selected
-					battle_manager.highlight_cards(cards_to_highlight, false)
-					cards_to_highlight.clear()
+				if card_selected:
+					if card_selected.card_type == "Unit" and card_selected in battle_manager.opponent_cards_on_field:
+						count -= 1
+						Autoload.UI_selection.visible = false
+						Autoload.UI_selection.text = ""
+						opponent_card = card_selected
+						battle_manager.highlight_cards(cards_to_highlight, false)
+						cards_to_highlight.clear()
 		#	infliger dégat à l'ennemi
 			
 			if opponent_card:

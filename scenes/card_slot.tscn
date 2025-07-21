@@ -10,6 +10,7 @@ size = Vector2(62, 94)
 script = ExtResource("1_qywjd")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.917647, 0.768627, 0.686275, 1)
 texture = ExtResource("1_adfph")
 
 [node name="Area2D" type="Area2D" parent="."]

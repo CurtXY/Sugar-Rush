@@ -30,7 +30,15 @@ func trigger_ability(player_id, battle_manager):
 				cards_to_apply.append(card_selected)
 				battle_manager.highlight_cards(cards_to_highlight, false)
 				cards_to_highlight.erase(card_selected)
-
+	#while count != 0:
+		#var card_selected = await battle_manager.card_selection_for_ability(1, battle_manager.opponent_cards_on_field, false)
+		#if card_selected:
+			#count -= 1
+			#cards_to_apply.append(card_selected)
+			#cards_to_highlight.erase(card_selected)
 	for card in cards_to_apply:
 		battle_manager.damage_card(player_id, str(card.name), damage)
 		battle_manager.rpc("damage_card", player_id, str(card.name), damage)
+	
+	battle_manager.spell_played(player_id, str(battle_manager.spell_being_played.name))
+	battle_manager.rpc("spell_played", player_id, str(battle_manager.spell_being_played.name))

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3 uid="uid://s3w0exwc0f1a"]
+
+[ext_resource type="Shader" uid="uid://bqgp7n7unrmyk" path="res://scenes/card_destroy.tres" id="1_7ftvh"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_we8pq"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_4wvaf"]
+width = 250
+height = 250
+noise = SubResource("FastNoiseLite_we8pq")
+
+[resource]
+shader = ExtResource("1_7ftvh")
+shader_parameter/Noise = SubResource("NoiseTexture2D_4wvaf")
+shader_parameter/DissolveValue = 1.0

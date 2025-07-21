@@ -3,7 +3,7 @@ extends Node2D
 const PORT = 12345
 
 # adress ipv4
-#const SERVER_ADRESS = "192.168.0.36"
+#const SERVER_ADRESS = ""
 const SERVER_ADRESS = "localhost"
 
 var peer = ENetMultiplayerPeer.new()
@@ -11,8 +11,15 @@ var peer = ENetMultiplayerPeer.new()
 @export var player_scene : PackedScene
 @export var opponent_scene : PackedScene
 
+func _ready():
+	$MainTheme.stream.loop_end = 1975680
+	$MainTheme.stream.loop_begin = 0
+	$MainTheme.stream.loop_mode = 1
+	$MainTheme.playing = true
+
 func _on_host_button_pressed():
 	Autoload.host_name = $TextEdit.text
+	$TitleScreen.queue_free()
 	
 	disable_buttons()
 	
@@ -27,6 +34,7 @@ func _on_host_button_pressed():
 	
 func _on_join_button_pressed():
 	Autoload.client_name = $TextEdit.text
+	$TitleScreen.queue_free()
 	
 	disable_buttons()
 	
@@ -39,14 +47,15 @@ func _on_join_button_pressed():
 	var opponent = opponent_scene.instantiate()
 	add_child(opponent)
 	
+	$MainTheme.playing = false
+	
 	player.client_set_up()
 
 func _on_peer_connected(peer_id):
 	
 	var opponent = opponent_scene.instantiate()
 	add_child(opponent)
-	
-	
+	$MainTheme.playing = false
 	
 	get_node("PlayerScene").host_set_up()
 

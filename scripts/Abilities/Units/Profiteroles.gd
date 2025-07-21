@@ -1,9 +1,8 @@
 extends Node
 
-var ability_text = "Effet invocation: si j’ai subi des dégâts pendant le tour, soignez 1 PV à toutes les unités alliées blessées.
-CP 2: octroyez moi +3 / +0
-CB 4.
-"
+var ability_text = "Si cette carte a subi des dégâts pendant le tour, soignez 1 PV à toutes les unités alliées blessées."
+var bake_ability_text = "Octroyez moi +3 / +0."
+
 var selection = "self"
 
 var effect_type = "Self"
